@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шарит для инвесторов</title>
+<meta name="description" content="Шарит — сервис на Claude, который ведёт новичка от идеи до первых денег на сайтах. Продукт, экономика, план запуска и запрос.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: питч для инвестора — сначала вывод и цифры, спокойно и точно, без обещаний
+   IDEA раскадровка тиктока: путь человека кадр за кадром, а деньги — как чек одного проекта
+   PICTURE пять настоящих экранов в ряд на одной линии маршрута: идея → сайт → ссылка → заявки → деньги
+   COLOUR цвета продукта: чёрная полоса #0b0b10, белый текстовый фон, лаймовая полоса запроса #c6ff3d; на графиках серый фон, фиолетовый — рекомендуемое, малиновый — убыток
+   TYPE Unbounded 700 только для заголовка страницы и логотипа, всё остальное и цифры — Onest
+   LAYOUT ноутбук: тёмная полоса, слева суть и запрос, справа 4 цифры, под ними раскадровка; телефон: всё в колонку, раскадровка листается вбок */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0b0b10);--ink:light-dark(#0b0b10,#f4f4f8);--muted:light-dark(#5a5a6c,#a6a6ba);
+  --line:light-dark(#e2e2ea,#2a2a3a);--surface:light-dark(#f4f4f8,#15151f);--violet:light-dark(#5b3fd6,#a891ff);
+  --mark:light-dark(#8b8b9e,#6c6c80);--mark-best:light-dark(#5b3fd6,#9880f7);--mark-loss:light-dark(#c8235a,#f04d88);
+  --lime:#c6ff3d;--night:light-dark(#0b0b10,#13131d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:var(--violet)}
+h1{font-family:Unbounded,Onest,system-ui,sans-serif;font-weight:700;font-size:clamp(27px,4.2vw,46px);line-height:1.1;letter-spacing:-.02em;margin:0;max-width:1100px;text-wrap:balance}
+h2{font-size:clamp(23px,2.6vw,31px);line-height:1.18;letter-spacing:-.015em;margin:0 0 18px;font-weight:700;max-width:900px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px}
+ul{padding-left:20px}
+li{margin-bottom:6px}
+.band{padding:clamp(34px,4.5vw,64px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.muted{color:var(--muted)}
+.small{font-size:13.5px;color:var(--muted)}
+.scroll{overflow-x:auto}
+.alt{background:var(--surface)}
+
+/* навигация и тёмная полоса */
+.top{background:var(--night);padding:0 max(5vw,16px);z-index:5}
+.top .in{display:flex;align-items:center;gap:24px;height:60px}
+.logo{display:flex;align-items:center;gap:8px;font:700 18px Unbounded,Onest,sans-serif;color:#f4f4f8;text-decoration:none;flex:none}
+.logo i{width:28px;height:28px;border-radius:9px;background:var(--lime);color:#0b0b10;display:grid;place-items:center;font-style:normal;font-size:15px;transform:rotate(-6deg)}
+.links{display:flex;gap:18px;font-size:14.5px;white-space:nowrap;overflow-x:auto;scrollbar-width:none;padding-right:24px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+.links::-webkit-scrollbar{display:none}
+.links a{color:#b9b9cc;text-decoration:none;flex:none;padding:8px 0}
+.links a:hover{color:#fff}
+.hero{background:var(--night);color:#f4f4f8;padding-top:clamp(18px,2.5vw,34px)}
+.hero a{color:var(--lime)}
+.lead{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px 48px;margin:22px 0 36px;align-items:start}
+.lead p{font-size:18px;color:#d4d4e2;max-width:620px}
+.lead .want{color:#fff;font-weight:500}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#2a2a3a;border:1px solid #2a2a3a;border-radius:18px;overflow:hidden;margin:0}
+.figs>div{background:var(--night);padding:16px 18px}
+.figs b{display:block;font-size:clamp(24px,2.5vw,30px);font-weight:600;line-height:1.15;color:#fff;white-space:nowrap}
+.figs span{display:block;font-size:14px;color:#b9b9cc;line-height:1.35;margin-top:6px}
+.lead .note{font-size:13px;color:#9c9cb2;margin-top:10px}
+.story{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;list-style:none;margin:0;padding:0}
+.story:focus-visible{outline:2px solid var(--lime);outline-offset:6px;border-radius:8px}
+.story li{position:relative;margin:0}
+.step{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin-bottom:12px;position:relative;color:#fff}
+.step b{width:14px;height:14px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px rgba(198,255,61,.18);flex:none;position:relative;z-index:1}
+.story li:not(:last-child) .step::after{content:"";position:absolute;left:22px;right:-20px;top:50%;height:2px;margin-top:-1px;background:rgba(198,255,61,.45)}
+.step span{position:relative;z-index:1;background:var(--night);padding:0 8px 0 2px}
+.shot{border-radius:22px;overflow:hidden;border:1px solid #2c2c3e;background:#000;aspect-ratio:440/749}
+.shot img{width:100%;height:100%;object-fit:cover}
+.story p{font-size:14.5px;color:#c9c9d8;margin:10px 2px 0;line-height:1.4}
+.pager{display:none;gap:10px;margin-top:14px}
+.pager button{min-height:44px;min-width:44px;border-radius:12px;border:1px solid #33334a;background:#181826;color:#fff;font:inherit;font-size:18px;cursor:pointer}
+.pager button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.note{font-size:13px;color:#9c9cb2;margin:16px 0 0}
+
+/* таблицы */
+table{width:100%;border-collapse:collapse;font-size:15.5px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13.5px;color:var(--muted);font-weight:500}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px 56px;align-items:start}
+.signals{margin:0;padding:0;list-style:none;display:grid;gap:16px}
+.signals li{padding-left:18px;border-left:2px solid var(--line);margin:0}
+.matrix td,.matrix th{text-align:center;padding:10px 6px;vertical-align:middle}
+.matrix td:first-child,.matrix th:first-child{text-align:left;width:36%}
+.matrix tr.us td{font-weight:700}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--muted);vertical-align:-2px}
+.dot.f{background:var(--ink);border-color:var(--ink)}
+.dot.h{background:linear-gradient(90deg,var(--ink) 50%,transparent 50%);border-color:var(--ink)}
+.us .dot.f{background:var(--mark-best);border-color:var(--mark-best)}
+
+/* петля роста */
+.fig{position:relative;height:300px;color:var(--ink);margin-bottom:12px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+
+/* чек проекта */
+.receipt{background:var(--bg);padding:22px 22px 28px;font-variant-numeric:tabular-nums;max-width:440px;-webkit-mask:radial-gradient(circle 7px at 50% 100%,transparent 6.5px,#000 7px) 0 0/16px 100% repeat-x;mask:radial-gradient(circle 7px at 50% 100%,transparent 6.5px,#000 7px) 0 0/16px 100% repeat-x;border-radius:6px 6px 0 0}
+.receipt h3{font-size:15px;color:var(--muted);font-weight:500;margin-bottom:12px}
+.ln{display:flex;gap:8px;align-items:baseline;padding:5px 0}
+.ln i{flex:1;border-bottom:2px dotted var(--line);transform:translateY(-4px)}
+.ln b{white-space:nowrap;font-weight:600}
+.ln.total{border-top:2px solid var(--ink);margin-top:8px;padding-top:12px;font-size:19px}
+.ln.total b{font-size:23px}
+
+/* график сценариев */
+.chart{position:relative;margin-top:24px;max-width:1040px}
+.rows{display:grid;gap:16px}
+.row{display:grid;grid-template-columns:minmax(0,20em) minmax(0,1fr);gap:6px 18px;align-items:center;border-radius:8px;outline:none}
+.row:focus-visible{box-shadow:0 0 0 2px var(--violet),0 0 0 6px var(--bg)}
+.row .k{font-size:15.5px;line-height:1.3}
+.row .k small{display:block;color:var(--muted);font-size:13.5px}
+.track{position:relative;height:22px}
+.track .zero{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--muted)}
+.bar{position:absolute;top:1px;height:20px;background:var(--mark)}
+.bar.pos{border-radius:0 4px 4px 0}
+.bar.neg{border-radius:4px 0 0 4px;background:var(--mark-loss)}
+.bar.best{background:var(--mark-best)}
+.row:hover .bar,.row:focus-visible .bar{filter:brightness(1.12)}
+.track .v{position:absolute;top:50%;transform:translateY(-50%);font-weight:600;white-space:nowrap;line-height:1}
+.tip{position:absolute;z-index:3;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.14);font-size:13.5px;line-height:1.4;width:max-content;max-width:280px}
+.tip b{display:block;font-size:16px}
+.tip span{display:block}
+.tip .m{color:var(--muted)}
+details.tv{margin-top:18px}
+details.tv summary{cursor:pointer;color:var(--violet);font-size:14.5px;min-height:32px}
+
+/* воронка */
+.flow{list-style:none;margin:6px 0 0 6px;padding:0;border-left:2px solid var(--line)}
+.flow li{padding-left:22px;margin:0}
+.flow .c{display:block;font-size:14px;color:var(--muted);padding:6px 0 8px}
+.flow .n{display:flex;align-items:baseline;gap:10px;position:relative;flex-wrap:wrap}
+.flow .n::before{content:"";position:absolute;left:-31px;top:50%;margin-top:-8px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--ink)}
+.flow li:last-child .n::before{background:var(--mark-best);border-color:var(--mark-best)}
+.flow b{font-size:clamp(23px,2.4vw,29px);font-weight:600;white-space:nowrap}
+.when{font-weight:700;font-size:15px;color:var(--violet);margin-bottom:6px}
+.steps{display:grid;gap:22px}
+
+/* запрос */
+.ask{background:var(--lime);color:#0b0b10;--ink:#0b0b10;--muted:#3b4419;--line:rgba(11,11,16,.2);--bg:var(--lime)}
+.ask a{color:#0b0b10}
+.risks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 48px;margin:0;padding:0;list-style:none}
+.risks li{margin:0}
+.src{columns:2;column-gap:40px;padding-left:18px;margin:0}
+.src li{margin-bottom:8px;break-inside:avoid}
+footer{border-top:1px solid var(--line)}
+
+@media(min-width:900px){
+  html{scroll-padding-top:64px}
+  .top{position:sticky;top:0}
+}
+@media(max-width:899px){
+  .story{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding-bottom:6px;scrollbar-width:none}
+  .story::-webkit-scrollbar{display:none}
+  .story li{flex:0 0 min(62vw,240px);scroll-snap-align:start}
+  .story li:not(:last-child) .step::after{right:-16px}
+  .pager{display:flex}
+  .lead,.two{grid-template-columns:minmax(0,1fr)}
+  .top .in{gap:16px}
+}
+@media(max-width:600px){
+  body{font-size:16px}
+  .lead p{font-size:16.5px}
+  .figs>div{padding:14px}
+  .row{grid-template-columns:minmax(0,1fr);gap:8px}
+  .risks{grid-template-columns:minmax(0,1fr)}
+  .src{columns:1}
+  table{font-size:14.5px}
+  th,td{padding:8px 6px}
+  .matrix th{font-size:12px}
+  .matrix td,.matrix th{padding:9px 2px}
+  .stack thead{display:none}
+  .stack tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+  .stack td{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr);gap:10px;border:0;padding:3px 0;text-align:left;white-space:normal}
+  .stack td::before{content:attr(data-l);color:var(--muted)}
+  .stack td:first-child{display:block;font-weight:700;padding-bottom:6px}
+  .stack td:first-child::before{content:none}
+}
+@media(prefers-reduced-motion:no-preference){.story{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="Разделы">
+  <div class="in">
+    <a class="logo" href="#product"><i>ш</i>шарит</a>
+    <div class="links"><a href="#market">Рынок</a><a href="#growth">Рост</a><a href="#economics">Экономика</a><a href="#risk">Риск</a><a href="#plan">План</a><a href="#ask">Запрос</a></div>
+  </div>
+</nav>
+
+<header class="band hero" id="product">
+  <div class="in">
+    <h1>Шарит превращает хайп про вайбкод в первые деньги</h1>
+    <div class="lead">
+      <div>
+        <p>Сервис на Claude для тех, кто хочет заработать на сайтах без навыков: школьников, для которых вайбкод сейчас мета, и хастлеров, которые ищут темку без вложений. Пишешь как другу — Шарит сам предлагает темку, делает сайт, выкладывает его по ссылке, ловит заявки и говорит, кому продать и за сколько.</p>
+        <p class="want">Продукт собран и проверен. Нужны деньги на запуск в тиктоке: Claude API для бесплатного тарифа и реклама у блогеров. Цель первого этапа — $10&nbsp;000 выручки.</p>
+      </div>
+      <div>
+        <div class="figs">
+          <div><b>~$0,70</b><span>себестоимость проекта на Opus 5.5</span></div>
+          <div><b>~58%</b><span>маржа пакета «Старт» за 790 ₽</span></div>
+          <div><b>~826</b><span>покупок до $10&nbsp;000 выручки</span></div>
+          <div><b>~$4&nbsp;900</b><span>остаётся с $10&nbsp;000 после расходов на Claude, до налогов</span></div>
+        </div>
+        <p class="note">Это расчёт на допущениях, они выписаны в разделах <a href="#economics">«Экономика»</a> и <a href="#risk">«Риск»</a>.</p>
+      </div>
+    </div>
+    <ol class="story" id="story" aria-label="Путь пользователя, пять экранов">
+      <li><div class="step"><b></b><span>Идея</span></div><div class="shot"><img src="img/idea.webp" width="440" height="749" alt="Чат Шарита: на просьбу «не знаю, что делать» он предлагает три темки с ценами"></div><p>«Не знаю, что делать» — Шарит предлагает темки с ценами</p></li>
+      <li><div class="step"><b></b><span>Сайт</span></div><div class="shot"><img src="img/build.webp" width="440" height="749" alt="Студия Шарита: сайт барбершопа собирается, видно ход работы"></div><p>Сайт собирается на глазах за минуту, правки — обычными словами</p></li>
+      <li><div class="step"><b></b><span>Ссылка</span></div><div class="shot"><img src="img/site.webp" width="440" height="749" alt="Опубликованный сайт барбершопа с полоской «сделано в шарит» внизу"></div><p>Публикация в один клик, внизу полоска «сделано в шарит»</p></li>
+      <li><div class="step"><b></b><span>Заявки</span></div><div class="shot"><img src="img/leads.webp" width="440" height="749" alt="Окно заявок: запись клиента с именем, телефоном и услугой"></div><p>Формы сайта присылают заявки в кабинет — сайт реально приводит клиентов</p></li>
+      <li><div class="step"><b></b><span>Деньги</span></div><div class="shot"><img src="img/money.webp" width="440" height="749" alt="План заработка: кто платит, сколько просить, план на неделю"></div><p>План: кто заплатит, сколько просить, сообщение клиенту и сценарий ролика</p></li>
+    </ol>
+    <div class="pager"><button type="button" id="prev" aria-label="Предыдущий экран">←</button><button type="button" id="next" aria-label="Следующий экран">→</button></div>
+    <p class="note">Экраны сняты в демо-режиме продукта, данные на них тестовые.</p>
+  </div>
+</header>
+
+<section class="band" id="problem">
+  <div class="in">
+    <h2>Люди упираются не в код, а в пять шагов вокруг него</h2>
+    <p class="muted" style="max-width:760px">Тикток продаёт «вайбкод» и «темки», человек пробует и застревает. Инструменты есть, но вместе эти шаги складываются в стену. Шарит проходит их за пользователя.</p>
+    <table class="stack">
+      <thead><tr><th>Шаг</th><th>Где застревают</th><th>Что делает Шарит</th></tr></thead>
+      <tbody>
+        <tr><td>Что делать?</td><td>«Вайбкодь» — а что именно и кому это нужно</td><td>11 готовых темок: кто платит, сколько просить; кнопка «Не знаю»</td></tr>
+        <tr><td>Как объяснить нейросети?</td><td>Нужно ТЗ, обычная нейросеть задаёт технические вопросы</td><td>Понимает сленг и ошибки, недостающее ставит заглушкой</td></tr>
+        <tr><td>Как выложить?</td><td>Хостинг, домен, деплой</td><td>Публикация по ссылке в один клик</td></tr>
+        <tr><td>Как получать заявки?</td><td>Без бэкенда форма никуда не отправляет</td><td>Заявки с форм сразу приходят в кабинет</td></tr>
+        <tr><td>Кому продать?</td><td>Сайт готов, клиентов нет</td><td>План на неделю, сообщение владельцу бизнеса, сценарий ролика</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band alt" id="market">
+  <div class="in two">
+    <div>
+      <h2>Спрос уже есть, а рынок закрывает только первый шаг</h2>
+      <ul class="signals">
+        <li>Вайбкод стал массовым: люди без навыков программирования выпускают приложения (<a href="https://www.entrepreneur.com/business-news/entrepreneurs-who-arent-coding-are-flooding-apples-app-store-crazy-money">Entrepreneur</a>), подросткам прямо советуют его осваивать (<a href="https://www.tomsguide.com/ai/ai-billionaires-advice-to-teens-master-vibe-coding-heres-5-prompts-to-get-started">Tom's Guide</a>).</li>
+        <li>Код перестал быть главным препятствием, а заработок остался скромным: первые вайбкод-приложения в среднем приносят около $700 (<a href="https://www.revenuecat.com/blog/company/revenuecat-vibe-coding-apps">RevenueCat</a>). Остальное — понять, что делать и кому продавать.</li>
+        <li>Сервисы идей из тиктока выдают идею и на этом заканчиваются (<a href="https://www.producthunt.com/products/idea-seed">Idea Seed</a>, <a href="https://www.producthunt.com/products/appideas">AppIdeas</a>, <a href="https://bibigpt.co/en/features/tiktok-viral-finder">TikTok Viral Finder</a>).</li>
+      </ul>
+    </div>
+    <div>
+      <div class="scroll">
+        <table class="matrix">
+          <caption class="small" style="caption-side:bottom;text-align:left;padding-top:10px"><span class="dot f"></span> закрывает &nbsp; <span class="dot h"></span> частично &nbsp; <span class="dot"></span> нет. Оценка по типам решений, а не по конкретным сервисам.</caption>
+          <thead><tr><th>Решение</th><th>Идея</th><th>Сайт</th><th>Ссылка</th><th>Заявки</th><th>Деньги</th></tr></thead>
+          <tbody id="matrix"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="growth">
+  <div class="in two">
+    <div>
+      <h2>Каждый опубликованный сайт приводит новых авторов</h2>
+      <p>На бесплатных сайтах внизу полоска «сделано в шарит · сделай такой же». Она ведёт на ремикс: копию сайта, которую переделываешь под себя одной фразой. Убрать полоску можно только в платном Pro.</p>
+      <p>Петлю ускоряют три вещи, встроенные в продукт:</p>
+      <ul>
+        <li>вирусные тесты и квизы, которые пересылают друзьям;</li>
+        <li>план заработка с готовым сценарием ролика: пользователи снимают тикток о том, как зарабатывают с Шаритом;</li>
+        <li>витрина удачных сайтов для ремикса.</li>
+      </ul>
+    </div>
+    <figure style="margin:0">
+      <div class="fig"><svg id="loop" role="img" aria-label="Петля роста: ролик в тиктоке приводит человека в Шарит, он делает и публикует сайт, полоска на сайте приводит нового автора через ремикс, новый автор снимает свой ролик по сценарию из плана"></svg></div>
+      <figcaption class="small">Опубликованный сайт показывает Шарит клиентам и друзьям автора, а план заработка даёт автору сценарий ролика.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt" id="economics">
+  <div class="in">
+    <h2>Проект стоит около $0,70 на самой сильной модели, пакеты — от 790 ₽</h2>
+    <div class="two">
+      <div class="receipt">
+        <h3>Чек одного проекта на Claude Opus 5.5</h3>
+        <div class="ln"><span>Новый сайт</span><i></i><b>$0,25</b></div>
+        <div class="ln"><span>Правки × 4</span><i></i><b>$0,40</b></div>
+        <div class="ln"><span>План заработка</span><i></i><b>$0,05</b></div>
+        <div class="ln total"><span>Итого</span><i></i><b>≈ $0,70</b></div>
+        <p class="small" style="margin:10px 0 0">Около 66 ₽ при курсе 95 ₽/$. Правки дешёвые: модель присылает только изменённые куски, системный промпт кэшируется.</p>
+      </div>
+      <div>
+        <table class="stack">
+          <thead><tr><th>Пакет</th><th class="r">Генераций</th><th class="r">Цена</th><th class="r">За генерацию</th><th class="r">Маржа на Opus</th></tr></thead>
+          <tbody>
+            <tr><td>Старт</td><td class="r">30</td><td class="r">790 ₽</td><td class="r">26 ₽</td><td class="r">~58%</td></tr>
+            <tr><td>Хастлер, без полоски</td><td class="r">100</td><td class="r">1 990 ₽</td><td class="r">20 ₽</td><td class="r">~45%</td></tr>
+          </tbody>
+        </table>
+        <p class="small" style="margin-top:10px">Продаются промокодами через Telegram-бот или любую платёжку для цифровых товаров. Покупатель продаёт один сайт бизнесу за 5–15 тыс ₽, так что пакет окупается с первой продажи.</p>
+        <table class="stack" style="margin-top:18px">
+          <thead><tr><th>Себестоимость</th><th class="r">Opus 5.5</th><th class="r">Sonnet 5.5</th><th class="r">Haiku 5.5</th></tr></thead>
+          <tbody>
+            <tr><td>Новый сайт</td><td class="r">$0,25</td><td class="r">$0,12</td><td class="r">$0,006</td></tr>
+            <tr><td>Правка</td><td class="r">$0,10</td><td class="r">$0,05</td><td class="r">$0,003</td></tr>
+            <tr><td>Средняя генерация</td><td class="r">~11 ₽</td><td class="r">~5,5 ₽</td><td class="r">~0,3 ₽</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="risk">
+  <div class="in">
+    <h2>Главный риск — бесплатный тариф, и он закрывается выбором модели</h2>
+    <p class="muted" style="max-width:780px">Платные генерации окупаются ценой, бесплатные оплачивает сервис. Сколько остаётся с выручки $10&nbsp;000 (≈ 950 тыс ₽) после расходов на Claude, в зависимости от того, на какой модели идут платные и бесплатные генерации:</p>
+    <div class="chart" id="chart">
+      <div class="rows" id="scen"></div>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <details class="tv">
+      <summary>Показать таблицей</summary>
+      <div class="scroll" style="margin-top:8px">
+        <table class="stack">
+          <thead><tr><th>Настройка</th><th class="r">Платные</th><th class="r">Бесплатные</th><th class="r">Всего на Claude</th><th class="r">Остаётся</th></tr></thead>
+          <tbody>
+            <tr><td>Всё на Opus 5.5</td><td class="r">463 тыс ₽</td><td class="r">795 тыс ₽</td><td class="r">1 258 тыс ₽</td><td class="r">−308 тыс ₽</td></tr>
+            <tr><td>Платные Opus, бесплатные Sonnet 5.5</td><td class="r">463 тыс ₽</td><td class="r">398 тыс ₽</td><td class="r">861 тыс ₽</td><td class="r">+89 тыс ₽</td></tr>
+            <tr><td>Платные Opus, бесплатные Haiku 5.5</td><td class="r">463 тыс ₽</td><td class="r">20 тыс ₽</td><td class="r">483 тыс ₽</td><td class="r">+467 тыс ₽</td></tr>
+            <tr><td>Платные Sonnet 5.5, бесплатные Haiku</td><td class="r">232 тыс ₽</td><td class="r">20 тыс ₽</td><td class="r">252 тыс ₽</td><td class="r">+698 тыс ₽</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <p class="small" style="margin-top:14px">Допущения: средний чек 1 150 ₽; покупают 4% тех, кто сделал сайт; бесплатный автор делает 3,5 генерации; купленные генерации тратятся полностью. Комиссии платёжки, налоги и хостинг не вычтены. Модель для бесплатных генераций задаётся одной строкой в настройках.</p>
+  </div>
+</section>
+
+<section class="band alt" id="plan">
+  <div class="in">
+    <h2>До $10 000 выручки — около 826 покупок за 2–3 месяца роликов</h2>
+    <div class="two">
+      <div>
+        <ol class="flow" aria-label="Воронка до $10 000">
+          <li><div class="n"><b>3,5–7 млн</b><span>просмотров роликов</span></div></li>
+          <li><span class="c">1–2% переходят</span><div class="n"><b>~70 тыс</b><span>посетителей</span></div></li>
+          <li><span class="c">30% делают сайт</span><div class="n"><b>~20,6 тыс</b><span>авторов сайтов</span></div></li>
+          <li><span class="c">4% покупают</span><div class="n"><b>~826</b><span>покупок по 1 150 ₽ ≈ $10&nbsp;000</span></div></li>
+        </ol>
+        <p class="small" style="margin-top:18px">Самые неизвестные числа — доля переходов из роликов и доля покупок. Их меряем на первой тысяче пользователей и пересчитываем цены и лимиты.</p>
+      </div>
+      <div class="steps">
+        <div><div class="when">Неделя 0</div><p>Хостинг, платёжная ссылка, 10–15 сайтов в витрину, три аккаунта: TikTok, Reels, Shorts.</p></div>
+        <div><div class="when">Недели 1–2</div><p>2–3 ролика в день: «сделал сайт барберу за 60 секунд», «спросил нейросеть, как заработать школьнику», «проверил ауру у класса», «продал сайт за 7к — показываю переписку». Сценарии даёт сам Шарит.</p></div>
+        <div><div class="when">Неделя 3 и дальше</div><p>Удваиваем залетевшие форматы, разыгрываем промокоды, берём интеграции у блогеров про темки с персональными кодами. Каждую неделю правим лимиты, модели и цены по статистике.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="built">
+  <div class="in two">
+    <div>
+      <h2>Продукт уже работает</h2>
+      <ul>
+        <li>Студия: генерация в прямом эфире, точечные правки, откат, превью телефона и компьютера</li>
+        <li>Публикация по ссылке, полоска «сделано в шарит», ремикс, витрина</li>
+        <li>Заявки с форм сгенерированных сайтов приходят владельцу</li>
+        <li>11 темок и план заработка под каждый проект</li>
+        <li>Промокоды, Pro, лимиты бесплатных генераций, учёт расходов на Claude</li>
+        <li>26 автотестов и 33 проверки всех экранов в браузере проходят</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Как устроен</h2>
+      <ul>
+        <li>Claude API: Opus 5.5 по умолчанию, отдельная модель для бесплатных генераций, кэш системного промпта, серверный фолбэк при ложных срабатываниях фильтров</li>
+        <li>Сгенерированные сайты работают в песочнице без доступа к домену сервиса</li>
+        <li>Node.js и SQLite: запускается на любом хостинге за 1–2 тыс ₽ в месяц</li>
+        <li>Без регистрации: первый сайт — без единого лишнего шага</li>
+        <li>Демо-режим без ключа — для показов и тестов</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band ask" id="ask">
+  <div class="in two">
+    <div>
+      <h2>Что нужно на запуск</h2>
+      <p>Деньги на три месяца роста: Claude API для бесплатного тарифа, запас на балансе Claude до первых оплат, реклама у блогеров и хостинг. Сумму и условия обсуждаем.</p>
+      <p class="small">Пользователей и выручки пока нет: продукт готов к запуску, цифры на этой странице — расчёт на допущениях.</p>
+    </div>
+    <table class="stack">
+      <thead><tr><th>Статья</th><th class="r">Оценка</th></tr></thead>
+      <tbody>
+        <tr><td>Бесплатный тариф на ~20 тыс авторов, Haiku 5.5</td><td class="r">~20 тыс ₽</td></tr>
+        <tr><td>То же на Sonnet 5.5, если с Haiku плохо покупают</td><td class="r">~400 тыс ₽</td></tr>
+        <tr><td>Хостинг</td><td class="r">1–2 тыс ₽ в месяц</td></tr>
+        <tr><td>Реклама у блогеров</td><td class="r">по итогам 2 недель органики</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band" id="risks">
+  <div class="in">
+    <h2>Риски и что с ними делаем</h2>
+    <ul class="risks">
+      <li><h3>Расходы на бесплатных</h3>Дешёвая модель для бесплатных генераций, лимит в день, лимит расходов в Claude Console, ежедневная статистика.</li>
+      <li><h3>Неизвестная конверсия</h3>Меряем на первой тысяче пользователей и пересчитываем цены и лимиты.</li>
+      <li><h3>Возраст аудитории</h3>Шарит советует школьникам вести деньги через родителей, обещаний дохода нет нигде в продукте.</li>
+      <li><h3>Модерация</h3>Казино, фишинг, копии брендов и 18+ Шарит не делает; опубликованный сайт скрывается одной командой.</li>
+      <li><h3>Копирование идеи</h3>Защищают скорость, контент и сообщество: петля «ролик → сайт → полоска → ремикс» сильнее у того, кто запустил её первым.</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="in">
+    <h3>Источники</h3>
+    <ul class="src">
+      <li><a href="https://www.revenuecat.com/blog/company/revenuecat-vibe-coding-apps">RevenueCat: сколько зарабатывают вайбкод-приложения</a></li>
+      <li><a href="https://www.entrepreneur.com/business-news/entrepreneurs-who-arent-coding-are-flooding-apples-app-store-crazy-money">Entrepreneur: непрограммисты массово выпускают приложения</a></li>
+      <li><a href="https://www.tomsguide.com/ai/ai-billionaires-advice-to-teens-master-vibe-coding-heres-5-prompts-to-get-started">Tom's Guide: подросткам советуют осваивать вайбкодинг</a></li>
+      <li><a href="https://www.producthunt.com/products/idea-seed">Idea Seed</a>, <a href="https://www.producthunt.com/products/audience-driven-tiktok-ideas/reviews">Audience-driven TikTok ideas</a>, <a href="https://www.producthunt.com/products/appideas">AppIdeas</a>, <a href="https://bibigpt.co/en/features/tiktok-viral-finder">TikTok Viral Finder</a></li>
+      <li><a href="https://www.producthunt.com/p/self-promotion/what-i-learned-after-reading-5-000-tiktok-comments-for-market-research-as-an-intern">Исследование 5000 комментариев в тиктоке</a></li>
+    </ul>
+    <p class="small" style="margin-top:18px">Цены Claude: Opus 5.5 — $4 / $20, Sonnet 5.5 — $2 / $10, Haiku 5.5 — $0,10 / $0,50 за 1 млн токенов входа / выхода. Курс рубля взят условно: 95 ₽/$.</p>
+  </div>
+</footer>
+
+<script>
+{
+  const ru = (n) => n.toLocaleString('ru-RU');
+  const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + ru(Math.abs(n)) + ' тыс ₽';
+
+  // Подписи для таблиц, которые на телефоне складываются в карточки
+  for (const t of document.querySelectorAll('table.stack')) {
+    const head = [...t.tHead.rows[0].cells].map((c) => c.textContent);
+    for (const r of t.tBodies[0].rows) [...r.cells].forEach((c, i) => { c.dataset.l = head[i] || ''; });
+  }
+
+  // Матрица: какие шаги закрывают разные решения
+  const M = [
+    ['Генераторы идей из тиктока', 'f', '', '', '', ''],
+    ['ИИ-конструкторы сайтов', '', 'f', 'f', 'h', ''],
+    ['Курсы по «темкам»', 'f', '', '', '', 'h'],
+    ['Шарит', 'f', 'f', 'f', 'f', 'f'],
+  ];
+  const word = { f: 'закрывает', h: 'частично', '': 'нет' };
+  document.getElementById('matrix').innerHTML = M.map((r, i) =>
+    `<tr class="${i === M.length - 1 ? 'us' : ''}"><td>${r[0]}</td>${r.slice(1).map((c) => `<td><span class="dot ${c}" role="img" aria-label="${word[c]}"></span></td>`).join('')}</tr>`).join('');
+
+  // Сценарии: сколько остаётся с $10k после Claude (тыс ₽)
+  const S = [
+    { k: 'Всё на Opus 5.5', p: 463, f: 795, v: -308 },
+    { k: 'Платные Opus, бесплатные Sonnet 5.5', p: 463, f: 398, v: 89 },
+    { k: 'Платные Opus, бесплатные Haiku 5.5', p: 463, f: 20, v: 467, best: true },
+    { k: 'Платные Sonnet 5.5, бесплатные Haiku', p: 232, f: 20, v: 698 },
+  ];
+  const scen = document.getElementById('scen');
+  scen.innerHTML = S.map((s, i) => {
+    const cls = s.v < 0 ? 'neg' : 'pos' + (s.best ? ' best' : '');
+    return `<div class="row" tabindex="0" data-i="${i}"><div class="k">${s.k}${s.best ? '<small>рекомендую на старт</small>' : ''}</div>
+      <div class="track"><div class="zero"></div><div class="bar ${cls}"></div><span class="v">${signed(s.v)}</span></div></div>`;
+  }).join('');
+  // Масштаб в пикселях: по краям остаётся место под подписи, подпись стоит у конца полосы
+  const layout = () => {
+    const rows = [...scen.children];
+    const T = rows[0].querySelector('.track').clientWidth;
+    if (!T) return;
+    const lw = Math.max(...rows.map((r) => r.querySelector('.v').offsetWidth)) + 10;
+    const minV = Math.min(0, ...S.map((s) => s.v)), maxV = Math.max(0, ...S.map((s) => s.v));
+    const k = (T - 2 * lw) / (maxV - minV);
+    const zx = Math.round(lw - minV * k);
+    const stacked = getComputedStyle(rows[0]).gridTemplateColumns.split(' ').length === 1;
+    rows.forEach((row, i) => {
+      const s = S[i], w = Math.max(2, Math.abs(s.v) * k);
+      const t = row.querySelector('.track'), bar = t.querySelector('.bar'), v = t.querySelector('.v'), z = t.querySelector('.zero');
+      bar.style.left = (s.v < 0 ? zx - w : zx) + 'px';
+      bar.style.width = w + 'px';
+      v.style.left = (s.v < 0 ? zx - w - 8 - v.offsetWidth : zx + w + 8) + 'px';
+      const ext = stacked ? 4 : (row.clientHeight - t.clientHeight) / 2 + 8;
+      z.style.left = zx + 'px';
+      z.style.top = z.style.bottom = -ext + 'px';
+    });
+  };
+  new ResizeObserver(layout).observe(scen);
+  document.fonts.ready.then(layout);
+
+  // Подсказка: на наведении и фокусе — из чего складывается результат
+  const chart = document.getElementById('chart');
+  const tip = document.getElementById('tip');
+  const line = (text, cls) => { const el = document.createElement(cls === 'b' ? 'b' : 'span'); el.textContent = text; if (cls && cls !== 'b') el.className = cls; return el; };
+  const show = (row, x, y) => {
+    const s = S[row.dataset.i];
+    tip.replaceChildren(
+      line(signed(s.v) + ' остаётся', 'b'),
+      line(s.k),
+      line(`Claude: платные ${ru(s.p)} + бесплатные ${ru(s.f)} = ${ru(s.p + s.f)} тыс ₽`, 'm'),
+      line('из выручки 950 тыс ₽', 'm'),
+    );
+    tip.hidden = false;
+    const cw = chart.clientWidth, tw = tip.offsetWidth;
+    tip.style.left = Math.max(0, Math.min(cw - tw, x + 14)) + 'px';
+    tip.style.top = y + 16 + 'px';
+  };
+  for (const row of scen.children) {
+    row.addEventListener('pointermove', (e) => { const r = chart.getBoundingClientRect(); show(row, e.clientX - r.left, e.clientY - r.top); });
+    row.addEventListener('pointerleave', () => { tip.hidden = true; });
+    row.addEventListener('focus', () => { const r = chart.getBoundingClientRect(), b = row.querySelector('.bar').getBoundingClientRect(); show(row, b.right - r.left - 40, b.bottom - r.top); });
+    row.addEventListener('blur', () => { tip.hidden = true; });
+  }
+
+  // Петля роста: рисуем в реальных пикселях, на узком экране — короткие подписи
+  const svg = document.getElementById('loop');
+  const N = [
+    { t: 'Ролик в тиктоке', s: '«сделал сайт за 7к»' },
+    { t: 'Сайт за минуту', s: 'в Шарите, без навыков', hot: true },
+    { t: 'Сайт по ссылке', s: 'видят клиенты и друзья' },
+    { t: 'Ремикс', s: 'новый автор' },
+  ];
+  const E = [['переход из ролика', 'переход'], ['публикация в 1 клик', 'публикация'], ['полоска «сделано в шарит»', 'полоска'], ['свой ролик по сценарию', 'свой ролик']];
+  const drawLoop = () => {
+    const W = svg.clientWidth, H = svg.clientHeight;
+    if (!W || !H) return;
+    const narrow = W < 520;
+    const nw = Math.round(W * (narrow ? 0.4 : 0.31)), nh = narrow ? 46 : 62, pad = 2;
+    const xl = pad, xr = W - pad - nw, yt = pad + 4, yb = H - pad - 4 - nh;
+    const P = [[xl, yt], [xr, yt], [xr, yb], [xl, yb]];
+    const lab = (i) => (narrow ? E[i][1] : E[i][0]);
+    const cy = (y) => y + nh / 2;
+    const mid = W / 2;
+    let out = '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>';
+    const arrow = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)"/>`;
+    const text = (x, y, s, a) => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="13" fill="currentColor">${s}</text>`;
+    out += arrow(xl + nw + 6, cy(yt), xr - 8, cy(yt)) + text(mid, cy(yt) - 9, lab(0), 'middle');
+    out += arrow(xr + nw / 2, yt + nh + 6, xr + nw / 2, yb - 8) + text(xr + nw / 2 - 10, H * 0.47, lab(1), 'end');
+    out += arrow(xr - 6, cy(yb), xl + nw + 8, cy(yb)) + text(mid, cy(yb) - 9, lab(2), 'middle');
+    out += arrow(xl + nw / 2, yb - 6, xl + nw / 2, yt + nh + 8) + text(xl + nw / 2 + 10, H * 0.57, lab(3), 'start');
+    N.forEach((n, i) => {
+      const [x, y] = P[i];
+      const box = n.hot ? 'fill:#c6ff3d;stroke:#c6ff3d' : 'fill:var(--surface);stroke:var(--line)';
+      const ink = n.hot ? '#0b0b10' : 'currentColor';
+      out += `<rect x="${x}" y="${y}" width="${nw}" height="${nh}" rx="14" style="${box}"/>`;
+      out += `<text x="${x + nw / 2}" y="${y + (narrow ? nh / 2 + 5 : 26)}" text-anchor="middle" font-size="${narrow ? 13.5 : 15}" font-weight="700" fill="${ink}" style="stroke:none">${n.t}</text>`;
+      if (!narrow) out += `<text x="${x + nw / 2}" y="${y + 46}" text-anchor="middle" font-size="13" fill="${ink}" opacity=".75" style="stroke:none">${n.s}</text>`;
+    });
+    svg.innerHTML = out;
+  };
+  new ResizeObserver(drawLoop).observe(svg);
+
+  // Раскадровка на телефоне листается кнопками и стрелками
+  const story = document.getElementById('story');
+  const go = (d) => {
+    const step = story.children[0].getBoundingClientRect().width + 16;
+    story.scrollBy({ left: d * step, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  document.getElementById('prev').addEventListener('click', () => go(-1));
+  document.getElementById('next').addEventListener('click', () => go(1));
+  story.tabIndex = 0;
+  story.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+  });
+}
+</script>
+</body>
+</html>

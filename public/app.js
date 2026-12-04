@@ -1179,6 +1179,9 @@ function openPublish(S) {
   );
 }
 
+// Цены вида «1 000 ₽» не должны разваливаться по строкам.
+const keepNum = (t) => esc(t).replace(/(\d) (?=\d{3}(?!\d))/g, '$1&nbsp;').replace(/(\d) (?=₽|руб|тыс|млн|%)/g, '$1&nbsp;');
+
 function planHtml(p, S) {
   const url = S.project.published ? S.project.url : null;
   const dm = url ? p.dm_script.split('[ссылка на сайт]').join(url) : p.dm_script;
@@ -1188,9 +1191,9 @@ function planHtml(p, S) {
   } catch {}
   const list = (arr) => `<ul>${(arr || []).map((s) => `<li>${esc(s)}</li>`).join('')}</ul>`;
   return `<div class="plan">
-    <h2>${esc(p.headline)}</h2>
+    <h2>${keepNum(p.headline)}</h2>
     <div class="plan-block"><h3>👤 Кто платит</h3><p>${esc(p.who_pays)}</p></div>
-    <div class="plan-block"><h3>💰 Сколько просить</h3><div class="big">${esc(p.price?.range)}</div><p class="muted">${esc(p.price?.comment)}</p></div>
+    <div class="plan-block"><h3>💰 Сколько просить</h3><div class="big">${keepNum(p.price?.range)}</div><p class="muted">${keepNum(p.price?.comment)}</p></div>
     <div class="plan-block"><h3>📅 План на первую неделю</h3>${(p.first_week || [])
       .map(
         (s, i) =>
