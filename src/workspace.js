@@ -3,6 +3,7 @@ import { h, icon, brandMark, clear, toast, modal, confirmDialog, timeAgo, fmtSiz
 import { get, post, put, patch, del, uploadAsset } from './api.js';
 import { createEditor } from './editor.js';
 import { createAgentPanel } from './agent-panel.js';
+import { sortPaths } from '../server/files.js';
 
 const isText = (f) => f.text;
 const SEV_ICON = { error: 'circle-alert', warning: 'triangle-alert', info: 'info' };
@@ -197,14 +198,27 @@ export async function renderWorkspace(root, { id, navigate, me: initialMe }) {
   }
 
   // ---------- файлы ----------
+  // Файлы проекта и те, что агент пишет прямо сейчас: новый файл виден в дереве с первой строки.
+  function treeFiles() {
+    const byPath = new Map(S.files.map((f) => [f.path, f]));
+    let pending = false;
+    for (const p of S.writing) {
+      if (byPath.has(p)) continue;
+      byPath.set(p, { path: p, size: 0, text: true, pending: true });
+      pending = true;
+    }
+    return pending ? sortPaths([...byPath.keys()]).map((p) => byPath.get(p)) : S.files;
+  }
+
   function renderFiles() {
     clear(fileList);
-    if (!S.files.length) {
+    const files = treeFiles();
+    if (!files.length) {
       fileList.append(h('div', { class: 'explorer-empty' }, 'Файлов пока нет. Агент создаст их, когда ты опишешь сайт.'));
       return;
     }
     let assetsShown = false;
-    for (const f of S.files) {
+    for (const f of files) {
       if (f.path.startsWith('assets/') && !assetsShown) {
         fileList.append(h('div', { class: 'folder-label' }, 'assets'));
         assetsShown = true;
@@ -216,7 +230,7 @@ export async function renderWorkspace(root, { id, navigate, me: initialMe }) {
           class: `file${S.active === f.path ? ' active' : ''}${S.writing.has(f.path) ? ' writing' : ''}${S.dirty.has(f.path) ? ' dirty' : ''}`,
           role: 'treeitem',
           tabindex: 0,
-          title: `${f.path} · ${fmtSize(f.size)}${f.meta?.width ? ` · ${f.meta.width}×${f.meta.height}` : ''}`,
+          title: f.pending ? `${f.path} · агент пишет` : `${f.path} · ${fmtSize(f.size)}${f.meta?.width ? ` · ${f.meta.width}×${f.meta.height}` : ''}`,
           onclick: () => {
             openTab(f.path);
             wsEl.classList.remove('show-explorer');
@@ -227,12 +241,14 @@ export async function renderWorkspace(root, { id, navigate, me: initialMe }) {
         },
         icon(fileIcon(f.path)),
         h('span', { class: 'name' }, name),
-        h(
-          'span',
-          { class: 'tools' },
-          h('button', { title: 'Переименовать', 'aria-label': `Переименовать ${f.path}`, onclick: (e) => (e.stopPropagation(), renameDialog(f.path)) }, icon('pencil')),
-          f.path !== 'index.html' ? h('button', { title: 'Удалить', 'aria-label': `Удалить ${f.path}`, onclick: (e) => (e.stopPropagation(), removeFile(f.path)) }, icon('trash-2')) : null
-        )
+        f.pending
+          ? null
+          : h(
+              'span',
+              { class: 'tools' },
+              h('button', { title: 'Переименовать', 'aria-label': `Переименовать ${f.path}`, onclick: (e) => (e.stopPropagation(), renameDialog(f.path)) }, icon('pencil')),
+              f.path !== 'index.html' ? h('button', { title: 'Удалить', 'aria-label': `Удалить ${f.path}`, onclick: (e) => (e.stopPropagation(), removeFile(f.path)) }, icon('trash-2')) : null
+            )
       );
       fileList.append(row);
     }
@@ -446,7 +462,8 @@ export async function renderWorkspace(root, { id, navigate, me: initialMe }) {
     if (p === 'site') return;
     const f = S.files.find((x) => x.path === p);
     const state = S.writing.has(p) ? 'Агент пишет…' : note || (S.dirty.has(p) ? 'Изменено' : 'Сохранено');
-    codeStatus.append(h('span', { class: 'mono' }, p), h('span', { class: 'grow' }), f ? h('span', {}, fmtSize(f.size)) : null, h('span', {}, state), agent.isRunning() ? h('span', {}, 'Только чтение, пока работает агент') : h('span', { class: 'keys' }, h('span', { class: 'kbd' }, `${MOD_KEY}S`), ' сохранить'));
+    const parts = [h('span', { class: 'mono' }, p), h('span', { class: 'grow' }), f ? h('span', {}, fmtSize(f.size)) : null, h('span', {}, state), agent.isRunning() ? h('span', {}, 'Только чтение, пока работает агент') : h('span', { class: 'keys' }, h('span', { class: 'kbd' }, `${MOD_KEY}S`), ' сохранить')];
+    codeStatus.append(...parts.filter(Boolean));
   }
 
   // ---------- превью ----------

@@ -308,14 +308,24 @@ export function createAgentPanel(ctx) {
         const r = live.rows.get(e.id);
         if (r) {
           r.lines += (e.text.match(/\n/g) || []).length;
-          r.row.querySelector('.stat').textContent = `${r.lines} ${plural(r.lines, ['строка', 'строки', 'строк'])}`;
+          const n = r.lines + 1; // как в итоговом «+N»: строк на одну больше, чем переносов
+          r.row.querySelector('.stat').textContent = `${n} ${plural(n, ['строка', 'строки', 'строк'])}`;
         }
         ctx.streamDelta(e.id, e.text);
+        break;
+      }
+      case 'tool_ready': {
+        // Файл дописан, но сохранится, когда закончится ответ: крутилку убираем, чтобы не казалось, что пишется всё сразу.
+        const r = live.rows.get(e.id);
+        if (!r || !['write_file', 'edit_file'].includes(r.name)) break;
+        r.row.firstChild.replaceWith(icon(r.name === 'write_file' ? 'file-code' : 'file-pen'));
+        if (r.name === 'write_file') r.row.querySelector('.what').textContent = 'Написал';
         break;
       }
       case 'tool_done': {
         const r = live.rows.get(e.id);
         if (!r) break;
+        r.done = true;
         const { row } = r;
         row.firstChild.replaceWith(icon(e.ok ? (r.name === 'write_file' ? (e.created ? 'file-plus' : 'file-pen') : r.name === 'edit_file' ? 'file-pen' : r.name === 'read_file' ? 'eye' : r.name === 'delete_file' ? 'file-x' : 'check') : 'circle-alert'));
         if (e.path) row.querySelector('.path').textContent = e.path;
@@ -346,7 +356,7 @@ export function createAgentPanel(ctx) {
       }
       case 'retry':
         for (const [id, r] of live.rows) {
-          if (r.row.querySelector('.spin')) {
+          if (!r.done) {
             r.row.remove();
             ctx.streamCancel(id);
             live.rows.delete(id);
@@ -369,6 +379,7 @@ export function createAgentPanel(ctx) {
       case 'check_result': {
         const r = live.rows.get(e.id);
         if (r) {
+          r.done = true;
           const bad = e.counts && (e.counts.errors || e.counts.warnings);
           r.row.firstChild.replaceWith(e.browser === false ? icon('triangle-alert') : icon(bad ? 'scan-eye' : 'circle-check', { cls: bad ? '' : 'ok' }));
           r.row.querySelector('.what').textContent = e.auto ? 'Автопроверка' : 'Проверка в браузере';

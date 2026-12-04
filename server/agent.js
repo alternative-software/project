@@ -474,6 +474,10 @@ export function createAgent({ client, qa, photos = null, log = () => {} }) {
                   if (t) emit({ type: 'file_delta', id: st.id, text: t });
                 }
               }
+            } else if (ev.type === 'content_block_stop') {
+              // Параметры инструмента пришли целиком; выполнится он после конца ответа.
+              const st = blocks.get(ev.index);
+              if (st) emit({ type: 'tool_ready', id: st.id });
             }
           }
           const final = await stream.finalMessage();

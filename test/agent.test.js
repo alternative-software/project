@@ -125,6 +125,9 @@ test('агент пишет файлы, автопроверка находит 
   const streamed = ev.events.filter((e) => e.type === 'file_delta' && e.id === id).map((e) => e.text);
   assert.ok(streamed.length > 3);
   assert.equal(streamed.join(''), site['index.html']);
+  // Файл дописан → «готов» → после конца ответа сохранён.
+  const at = (type) => ev.events.findIndex((e) => e.type === type && e.id === id);
+  assert.ok(at('tool_ready') > at('tool_path') && at('tool_ready') < at('tool_done'));
   assert.ok(ev.types().includes('check_result'));
 });
 
