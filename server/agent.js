@@ -272,13 +272,33 @@ function countOccurrences(hay, needle) {
 
 // Если фрагмент не нашёлся, покажем агенту, где в файле похожее место, — чтобы не тратить ход на чтение.
 function nearMiss(content, oldString) {
-  const first = oldString.split('\n').map((l) => l.trim()).find((l) => l.length > 3);
-  if (!first) return '';
   const lines = content.split('\n');
-  const idx = lines.findIndex((l) => l.includes(first) || l.trim() === first);
-  if (idx < 0) return '';
-  const from = Math.max(0, idx - 2);
-  return `\nПохожее место (строки ${from + 1}–${Math.min(lines.length, idx + 4)}):\n${lines.slice(from, idx + 4).join('\n')}`;
+  const show = (first, last, note = '') => {
+    const from = Math.max(0, first - 2);
+    const to = Math.min(lines.length, last + 3, from + 14);
+    return `\n${note}Похожее место (строки ${from + 1}–${to}):\n${lines.slice(from, to).join('\n')}`;
+  };
+  // Чаще всего фрагмент отличается только пробелами или переносами: ищем без них.
+  const squeeze = (s) => s.replace(/\s+/g, '');
+  const needle = squeeze(oldString);
+  if (needle.length >= 4) {
+    let flat = '';
+    const lineOf = [];
+    lines.forEach((l, i) => {
+      const s = squeeze(l);
+      flat += s;
+      for (let k = 0; k < s.length; k++) lineOf.push(i);
+    });
+    const at = flat.indexOf(needle);
+    if (at >= 0) return show(lineOf[at], lineOf[at + needle.length - 1], 'Отличие только в пробелах или переносах строк. ');
+  }
+  // Иначе — самая длинная строка фрагмента, которая встречается в файле ровно один раз.
+  const wanted = [...new Set(oldString.split('\n').map((l) => l.trim()).filter((l) => l.length >= 8))].sort((a, b) => b.length - a.length);
+  for (const w of wanted) {
+    const hits = lines.reduce((acc, l, i) => (l.includes(w) ? [...acc, i] : acc), []);
+    if (hits.length === 1) return show(hits[0], hits[0]);
+  }
+  return '';
 }
 
 function formatDate(d) {

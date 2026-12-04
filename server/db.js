@@ -349,15 +349,16 @@ export class Store {
     const last = this.db.prepare('SELECT id, kind, files, created_at FROM versions WHERE project_id = ? ORDER BY id DESC LIMIT 1').get(projectId);
     const json = JSON.stringify(files);
     if (last && last.files === json) return last.id; // ничего не изменилось
+    const published = this.getProject(projectId)?.published_version || 0;
     // Подряд идущие ручные правки в течение 3 минут склеиваем в одну версию.
-    if (last && kind === 'manual' && last.kind === 'manual' && Date.now() - last.created_at < 180_000) {
+    // Опубликованную версию не трогаем никогда: сайт в интернете показывает именно её.
+    if (last && last.id !== published && kind === 'manual' && last.kind === 'manual' && Date.now() - last.created_at < 180_000) {
       this.db.prepare('UPDATE versions SET files = ?, label = ?, created_at = ? WHERE id = ?').run(json, label, Date.now(), last.id);
       return last.id;
     }
     const r = this.db
       .prepare('INSERT INTO versions (project_id, label, kind, files, created_at) VALUES (?, ?, ?, ?, ?)')
       .run(projectId, label, kind, json, Date.now());
-    const published = this.getProject(projectId)?.published_version || 0;
     this.db
       .prepare(
         `DELETE FROM versions WHERE project_id = ? AND id != ? AND id NOT IN

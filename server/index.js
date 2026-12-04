@@ -774,7 +774,7 @@ export function createServer(overrides = {}) {
     res.status(500).json({ error: 'Что-то сломалось на сервере. Попробуй ещё раз.' });
   });
 
-  app.locals = { store, qa, cfg, runs, demo };
+  Object.assign(app.locals, { store, qa, cfg, runs, demo });
   return app;
 }
 
