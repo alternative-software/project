@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Натяжные потолки — узнайте цену за 1 минуту</title>
+<meta name="description" content="Ответьте на 5 вопросов и узнайте примерную стоимость натяжного потолка под ключ. Замер бесплатно.">
+<style>
+  :root {
+    --accent: #2f80ff;
+    --bg: #f3f5f9;
+    --card: #ffffff;
+    --text: #12151c;
+    --muted: #677085;
+    --line: #e3e7ef;
+    --radius: 20px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 16px 16px 40px; }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 8px 4px 16px; }
+  .logo { font-weight: 900; font-size: 18px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+  .logo i { width: 28px; height: 28px; border-radius: 9px; background: var(--accent); display: inline-grid; place-items: center; color: #fff; font-style: normal; font-size: 15px; }
+  .top a { color: var(--muted); font-size: 14px; text-decoration: none; font-weight: 600; }
+
+  .card { background: var(--card); border-radius: 28px; padding: 24px 20px; box-shadow: 0 1px 0 var(--line), 0 20px 50px -20px rgba(18, 21, 28, .18); }
+  .screen { display: none; animation: in .35s ease; }
+  .screen.on { display: block; }
+  @keyframes in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .intro-visual { height: 170px; border-radius: 22px; margin-bottom: 22px; position: relative; overflow: hidden;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 22%, white), white 70%); border: 1px solid var(--line); }
+  .intro-visual .ceil { position: absolute; left: -10%; right: -10%; top: 0; height: 64px; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 70%, white), color-mix(in srgb, var(--accent) 35%, white), color-mix(in srgb, var(--accent) 70%, white)); border-radius: 0 0 50% 50% / 0 0 100% 100%; box-shadow: 0 10px 30px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .intro-visual .spot { position: absolute; top: 52px; width: 14px; height: 14px; border-radius: 50%; background: #fff6c8; box-shadow: 0 0 22px 8px #fff3a8; }
+  .intro-visual .lamp-light { position: absolute; top: 60px; width: 110px; height: 120px; background: radial-gradient(ellipse at top, rgba(255, 243, 168, .55), transparent 70%); transform: translateX(-48px); }
+  .badge { display: inline-flex; gap: 6px; align-items: center; background: color-mix(in srgb, var(--accent) 12%, white); color: var(--accent); font-weight: 800; font-size: 13px; padding: 6px 12px; border-radius: 99px; }
+  h1 { font-size: clamp(28px, 7.5vw, 40px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 900; margin: 14px 0 10px; }
+  h2 { font-size: clamp(22px, 6vw, 28px); line-height: 1.15; letter-spacing: -0.02em; font-weight: 900; margin-bottom: 6px; }
+  .muted { color: var(--muted); }
+  .perks { display: grid; gap: 10px; margin: 20px 0 24px; }
+  .perks div { display: flex; gap: 12px; align-items: center; font-weight: 600; }
+  .perks span { width: 36px; height: 36px; flex: none; border-radius: 12px; background: var(--bg); display: grid; place-items: center; }
+  .btn { width: 100%; min-height: 58px; border: 0; border-radius: 18px; background: var(--accent); color: #fff; font-weight: 800; font-size: 17px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform .15s, filter .15s; box-shadow: 0 12px 30px -10px color-mix(in srgb, var(--accent) 70%, transparent); }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { filter: grayscale(.6); opacity: .5; box-shadow: none; cursor: not-allowed; }
+  .gift { margin-top: 14px; text-align: center; font-size: 14px; color: var(--muted); }
+
+  .progress { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .progress .bar { flex: 1; height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+  .progress .bar div { height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width .35s ease; }
+  .progress b { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .back { background: none; border: 0; color: var(--muted); font-weight: 700; font-size: 14px; padding: 6px 0; }
+
+  .opts { display: grid; gap: 10px; margin: 18px 0 20px; }
+  .opts.two { grid-template-columns: 1fr 1fr; }
+  .opt { text-align: left; border: 2px solid var(--line); background: var(--card); border-radius: 18px; padding: 14px; display: grid; gap: 4px; transition: border-color .15s, background .15s, transform .1s; }
+  .opt:active { transform: scale(.98); }
+  .opt .ico { font-size: 26px; }
+  .opt b { font-size: 16px; }
+  .opt small { color: var(--muted); font-size: 13px; line-height: 1.3; }
+  .opt.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, white); }
+
+  .area { text-align: center; margin: 22px 0 8px; }
+  .area .num { font-size: 64px; font-weight: 900; letter-spacing: -0.04em; line-height: 1; color: var(--accent); }
+  .area .num small { font-size: 24px; color: var(--muted); font-weight: 700; }
+  input[type=range] { width: 100%; margin: 18px 0 6px; accent-color: var(--accent); height: 32px; }
+  .scale { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+
+  .result-price { border-radius: 22px; padding: 20px; margin: 16px 0; color: #fff; background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #12151c)); }
+  .result-price small { opacity: .85; font-weight: 600; }
+  .result-price .sum { font-size: clamp(30px, 9vw, 42px); font-weight: 900; letter-spacing: -0.03em; line-height: 1.1; margin: 6px 0; }
+  .summary { display: grid; gap: 6px; margin: 8px 0 18px; font-size: 14px; }
+  .summary div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed var(--line); padding-bottom: 6px; }
+  .summary span { color: var(--muted); }
+  .summary b { text-align: right; }
+  form { display: grid; gap: 10px; }
+  input[type=text], input[type=tel] { width: 100%; min-height: 56px; border-radius: 16px; border: 2px solid var(--line); background: var(--card); padding: 0 16px; font-size: 16px; font-family: inherit; color: var(--text); }
+  input:focus { outline: none; border-color: var(--accent); }
+  .ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ways .opt { padding: 10px; text-align: center; font-weight: 700; font-size: 14px; }
+  .consent { font-size: 12px; color: var(--muted); text-align: center; }
+  .thanks { text-align: center; padding: 12px 0; }
+  .thanks .big { font-size: 64px; }
+  .foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 18px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="logo"><i>▲</i>ПотолокПро</div>
+      <a href="tel:+79000000000">Позвонить</a>
+    </div>
+
+    <div class="card">
+      <!-- Старт -->
+      <div class="screen on" id="s-intro">
+        <div class="intro-visual" aria-hidden="true">
+          <div class="ceil"></div>
+          <div class="spot" style="left:22%"></div><div class="spot" style="left:48%"></div><div class="spot" style="left:74%"></div>
+          <div class="lamp-light" style="left:48%"></div>
+        </div>
+        <span class="badge">⏱ 5 вопросов · 1 минута</span>
+        <h1>Сколько стоит натяжной потолок в вашей квартире?</h1>
+        <p class="muted">Ответьте на 5 простых вопросов — и сразу увидите примерную цену под ключ. Без звонков и спама.</p>
+        <div class="perks">
+          <div><span>📏</span>Замер — бесплатно, в удобное время</div>
+          <div><span>⚡</span>Монтаж комнаты за 1 день, без пыли</div>
+          <div><span>🛡</span>Гарантия на полотно и работу</div>
+        </div>
+        <button class="btn" data-next>Рассчитать стоимость →</button>
+        <p class="gift">🎁 В конце — скидка 10% на монтаж</p>
+      </div>
+
+      <!-- Шаги -->
+      <div class="screen" id="s-quiz">
+        <div class="progress"><div class="bar"><div id="bar"></div></div><b id="step-n">1 из 5</b></div>
+        <div id="step"></div>
+        <button class="btn" id="next" disabled>Дальше →</button>
+        <div style="text-align:center;margin-top:8px"><button class="back" id="back">← Назад</button></div>
+      </div>
+
+      <!-- Результат -->
+      <div class="screen" id="s-result">
+        <span class="badge">✅ Расчёт готов</span>
+        <div class="result-price">
+          <small>Примерная стоимость под ключ</small>
+          <div class="sum" id="sum"></div>
+          <small id="sum-note"></small>
+        </div>
+        <div class="summary" id="summary"></div>
+        <h2>Закрепить цену и скидку 10%</h2>
+        <p class="muted" style="margin-bottom:14px">Мастер уточнит детали и назовёт точную стоимость после бесплатного замера.</p>
+        <form id="lead-form" novalidate>
+          <input type="text" name="name" placeholder="Ваше имя" autocomplete="name">
+          <input type="tel" name="phone" placeholder="Телефон" inputmode="tel" autocomplete="tel">
+          <div class="ways" id="ways">
+            <button type="button" class="opt on" data-way="Звонок">📞 Звонок</button>
+            <button type="button" class="opt" data-way="WhatsApp">💬 WhatsApp</button>
+            <button type="button" class="opt" data-way="Telegram">✈️ Telegram</button>
+          </div>
+          <button class="btn" type="submit" id="send">Получить точный расчёт</button>
+          <p class="consent">Нажимая кнопку, вы соглашаетесь на обработку персональных данных.</p>
+        </form>
+      </div>
+
+      <!-- Спасибо -->
+      <div class="screen" id="s-thanks">
+        <div class="thanks">
+          <div class="big">🎉</div>
+          <h2>Заявка принята!</h2>
+          <p class="muted" id="thanks-text">Перезвоним в течение 15 минут в рабочее время. Скидка 10% закреплена за вашим номером.</p>
+          <button class="btn" style="margin-top:20px" id="restart">Посчитать другую комнату</button>
+        </div>
+      </div>
+    </div>
+    <p class="foot">Расчёт примерный и не является публичной офертой. Точная цена — после замера.</p>
+  </div>
+
+  <script>
+    var TYPES = {
+      'Матовое': 450, 'Глянцевое': 520, 'Сатиновое': 560, 'Тканевое': 1100
+    };
+    var STEPS = [
+      { key: 'area', title: 'Какая площадь помещения?', hint: 'Можно примерно — двигайте ползунок' },
+      { key: 'type', title: 'Какое полотно нравится?', hint: 'Не уверены — выбирайте матовое, это классика',
+        options: [
+          ['Матовое', '🤍', 'Как идеально ровная побелка'],
+          ['Глянцевое', '✨', 'Отражает свет, комната кажется выше'],
+          ['Сатиновое', '🌫', 'Мягкий перламутровый блеск'],
+          ['Тканевое', '🧵', 'Премиум, без запаха, дышит']
+        ], two: true },
+      { key: 'light', title: 'Какое освещение планируете?', hint: 'Светильники ставим сразу при монтаже',
+        options: [
+          ['Люстра', '💡', 'Одна точка в центре'],
+          ['Точечные светильники', '🔆', 'Равномерный свет по всей комнате'],
+          ['Световые линии', '〰️', 'Модно и современно'],
+          ['Пока не знаю', '🤔', 'Подскажем на замере']
+        ], two: true },
+      { key: 'when', title: 'Когда нужен потолок?', hint: 'Свободные даты монтажа разбирают быстро',
+        options: [
+          ['Как можно скорее', '🔥', 'В ближайшие дни'],
+          ['В течение месяца', '📅', 'Есть время подготовиться'],
+          ['Через 1–3 месяца', '🗓', 'Ремонт только начался'],
+          ['Просто узнаю цену', '👀', 'Присматриваюсь']
+        ] },
+      { key: 'district', title: 'Где находится квартира?', hint: 'Выезд на замер — бесплатно по городу',
+        options: [
+          ['Центр', '🏙', ''], ['Север', '🧭', ''], ['Юг', '🌇', ''], ['Пригород', '🏡', 'Выезд за город обсуждается']
+        ], two: true }
+    ];
+    var answers = { area: 18 };
+    var cur = 0;
+
+    function show(id) {
+      document.querySelectorAll('.screen').forEach(function (s) { s.classList.toggle('on', s.id === id); });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderStep() {
+      var s = STEPS[cur];
+      document.getElementById('bar').style.width = ((cur + 1) / STEPS.length * 100) + '%';
+      document.getElementById('step-n').textContent = (cur + 1) + ' из ' + STEPS.length;
+      document.getElementById('back').style.visibility = 'visible';
+      var box = document.getElementById('step');
+      box.innerHTML = '';
+      var h = document.createElement('h2'); h.textContent = s.title; box.appendChild(h);
+      var p = document.createElement('p'); p.className = 'muted'; p.textContent = s.hint; box.appendChild(p);
+      var next = document.getElementById('next');
+      if (s.key === 'area') {
+        var wrap = document.createElement('div');
+        wrap.innerHTML = '<div class="area"><div class="num"><span id="area-v"></span> <small>м²</small></div></div>' +
+          '<input type="range" min="5" max="100" step="1" id="area-r" aria-label="Площадь">' +
+          '<div class="scale"><span>5 м²</span><span>50 м²</span><span>100 м²</span></div>';
+        box.appendChild(wrap);
+        var r = wrap.querySelector('#area-r');
+        r.value = answers.area;
+        wrap.querySelector('#area-v').textContent = answers.area;
+        r.addEventListener('input', function () { answers.area = Number(r.value); wrap.querySelector('#area-v').textContent = r.value; });
+        next.disabled = false;
+        return;
+      }
+      var opts = document.createElement('div');
+      opts.className = 'opts' + (s.two ? ' two' : '');
+      s.options.forEach(function (o) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt' + (answers[s.key] === o[0] ? ' on' : '');
+        b.innerHTML = '<span class="ico"></span><b></b>' + (o[2] ? '<small></small>' : '');
+        b.querySelector('.ico').textContent = o[1];
+        b.querySelector('b').textContent = o[0];
+        if (o[2]) b.querySelector('small').textContent = o[2];
+        b.addEventListener('click', function () {
+          answers[s.key] = o[0];
+          opts.querySelectorAll('.opt').forEach(function (x) { x.classList.toggle('on', x === b); });
+          next.disabled = false;
+          setTimeout(goNext, 260); // автопереход — так квизы проходят чаще
+        });
+        opts.appendChild(b);
+      });
+      box.appendChild(opts);
+      next.disabled = !answers[s.key];
+    }
+
+    function goNext() {
+      if (cur < STEPS.length - 1) { cur++; renderStep(); }
+      else showResult();
+    }
+
+    function calc() {
+      var a = answers.area;
+      var base = a * (TYPES[answers.type] || 450);
+      var light = { 'Люстра': 900, 'Точечные светильники': Math.round(a / 2.5) * 450, 'Световые линии': Math.round(a * 0.6) * 1500, 'Пока не знаю': 0 }[answers.light] || 0;
+      var corners = 4 * 250;
+      var total = base + light + corners;
+      var round = function (n) { return Math.round(n / 500) * 500; };
+      return { from: round(total * 0.9), to: round(total * 1.15) };
+    }
+    var rub = function (n) { return n.toLocaleString('ru-RU') + ' ₽'; };
+
+    function showResult() {
+      var c = calc();
+      answers.price = rub(c.from) + ' – ' + rub(c.to);
+      document.getElementById('sum').textContent = rub(c.from) + ' – ' + rub(c.to);
+      document.getElementById('sum-note').textContent = 'С учётом материалов, монтажа и ' + (answers.light === 'Пока не знаю' ? 'без светильников' : 'светильников');
+      var rows = [['Площадь', answers.area + ' м²'], ['Полотно', answers.type], ['Освещение', answers.light], ['Сроки', answers.when], ['Район', answers.district]];
+      var sm = document.getElementById('summary');
+      sm.innerHTML = '';
+      rows.forEach(function (r) {
+        var d = document.createElement('div');
+        d.innerHTML = '<span></span><b></b>';
+        d.querySelector('span').textContent = r[0];
+        d.querySelector('b').textContent = r[1];
+        sm.appendChild(d);
+      });
+      try { localStorage.setItem('quiz:last', JSON.stringify(answers)); } catch (e) {}
+      show('s-result');
+    }
+
+    document.querySelector('[data-next]').addEventListener('click', function () { cur = 0; renderStep(); show('s-quiz'); });
+    document.getElementById('next').addEventListener('click', goNext);
+    document.getElementById('back').addEventListener('click', function () {
+      if (cur === 0) { show('s-intro'); return; }
+      cur--; renderStep();
+    });
+
+    var way = 'Звонок';
+    document.getElementById('ways').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-way]');
+      if (!b) return;
+      way = b.dataset.way;
+      this.querySelectorAll('[data-way]').forEach(function (x) { x.classList.toggle('on', x === b); });
+    });
+
+    document.getElementById('lead-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var f = e.target;
+      var phone = f.phone.value.trim();
+      if (phone.replace(/\D/g, '').length < 10) { f.phone.focus(); f.phone.style.borderColor = '#ff4d4d'; return; }
+      var btn = document.getElementById('send');
+      btn.disabled = true; btn.textContent = 'Отправляем…';
+      try {
+        if (window.sharit) {
+          await window.sharit.lead({
+            'Имя': f.name.value.trim() || 'не указано',
+            'Телефон': phone,
+            'Как связаться': way,
+            'Площадь': answers.area + ' м²',
+            'Полотно': answers.type,
+            'Освещение': answers.light,
+            'Сроки': answers.when,
+            'Район': answers.district,
+            'Расчёт': answers.price
+          });
+        }
+        show('s-thanks');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Получить точный расчёт';
+      }
+    });
+    document.getElementById('restart').addEventListener('click', function () {
+      answers = { area: 18 }; cur = 0; renderStep(); show('s-quiz');
+    });
+  </script>
+</body>
+</html>
