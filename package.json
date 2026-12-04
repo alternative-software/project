@@ -2,19 +2,38 @@
   "name": "sharit",
   "version": "0.1.0",
   "private": true,
-  "description": "Шарит — вайбкод-сайт, где нейросеть уже за всё шарит",
+  "description": "Шарит — редактор сайтов с нейросетью, которая сама проверяет свою работу в браузере",
   "type": "module",
   "engines": {
     "node": ">=22.13"
   },
   "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
     "start": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning server/index.js",
-    "dev": "node --watch --env-file-if-exists=.env --disable-warning=ExperimentalWarning server/index.js",
+    "dev": "node scripts/build.mjs && node --watch --env-file-if-exists=.env --disable-warning=ExperimentalWarning server/index.js",
     "test": "node --disable-warning=ExperimentalWarning --test 'test/*.test.js'",
     "code": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning scripts/make-code.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "fflate": "^0.8.3"
+  },
+  "devDependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-html": "^6.4.12",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.2",
+    "@lezer/highlight": "^1.2.5",
+    "codemirror": "^6.0.2",
+    "esbuild": "^0.28.2"
   }
 }

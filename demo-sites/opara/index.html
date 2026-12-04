@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Опара — пекарня на закваске на Петроградской, Санкт-Петербург</title>
+  <meta name="description" content="Хлеб на закваске, круассаны и завтраки с 8 утра на Петроградской стороне. Хлеб и выпечку к выходным можно заказать заранее в Telegram — отложим ваш.">
+  <meta property="og:title" content="Опара — пекарня на закваске на Петроградской">
+  <meta property="og:description" content="Хлеб на закваске, круассаны и завтраки с 8 утра. Предзаказ к выходным — в Telegram.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#1d2742">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500&family=Unbounded:wght@500;700&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="#top" aria-label="Опара — в начало страницы">
+        <svg class="slashes" viewBox="0 0 30 16" aria-hidden="true"><path d="M3 14 8 2M12 14l5-12M21 14l5-12"/></svg>
+        Опара
+      </a>
+      <nav class="site-nav" id="site-nav" aria-label="Разделы сайта">
+        <a href="#vitrina">Хлеб и выпечка</a>
+        <a href="#breakfast">Завтраки</a>
+        <a href="#preorder">Предзаказ</a>
+        <a href="#contacts">Контакты</a>
+        <a class="btn btn-primary nav-cta" href="https://t.me/opara_bakery" data-fill="Ник в Telegram">Предзаказ в Telegram</a>
+      </nav>
+      <a class="btn btn-primary header-cta" href="https://t.me/opara_bakery" data-fill="Ник в Telegram">Предзаказ в Telegram</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <i data-lucide="menu" class="icon-open"></i>
+        <i data-lucide="x" class="icon-close"></i>
+        <span class="sr-only">Меню</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <h1 class="hero-title" id="hero-title">
+          <span class="hero-word">Опара</span>
+          <span class="hero-kicker">пекарня на закваске на Петроградской</span>
+        </h1>
+
+        <div class="hero-loaf">
+          <svg viewBox="0 0 640 320" role="img" aria-label="Буханка хлеба с тремя надрезами на корке">
+            <ellipse cx="326" cy="290" rx="240" ry="13" fill="#141b31"/>
+            <g transform="rotate(-6 320 170)">
+              <path d="M44 176C44 98 172 56 320 56s276 42 276 120c0 58-120 92-276 92S44 234 44 176Z" fill="#b9783a"/>
+              <path d="M44 176c0 58 120 92 276 92s276-34 276-92c-36 40-142 66-276 66S80 216 44 176Z" fill="#9a5f2b"/>
+              <path d="M96 128c40-34 120-52 224-52 70 0 128 8 170 24-58-6-112-8-170-8-96 0-162 12-224 36Z" fill="#c98a48"/>
+              <g fill="#eec98f" stroke="#8a5426" stroke-width="3" stroke-linejoin="round">
+                <path d="M146 186c28-46 84-74 146-80-24 42-82 74-146 80Z"/>
+                <path d="M258 178c28-46 84-74 146-80-24 42-82 74-146 80Z"/>
+                <path d="M370 170c28-46 84-74 146-80-24 42-82 74-146 80Z"/>
+              </g>
+              <g fill="#f3f1ec" opacity="0.6">
+                <circle cx="198" cy="98" r="3"/>
+                <circle cx="226" cy="112" r="2"/>
+                <circle cx="252" cy="92" r="2.5"/>
+                <circle cx="330" cy="86" r="3"/>
+                <circle cx="356" cy="104" r="2"/>
+                <circle cx="420" cy="92" r="2.5"/>
+                <circle cx="468" cy="110" r="2"/>
+                <circle cx="300" cy="116" r="1.8"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <div class="hero-text">
+          <p class="lead">Хлеб на закваске, круассаны и завтраки с&nbsp;8&nbsp;утра. К&nbsp;выходным&nbsp;— по&nbsp;предзаказу, чтобы ваш хлеб точно вас дождался.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#preorder">Заказать к выходным</a>
+            <a class="btn btn-ghost" href="#vitrina">Что на витрине</a>
+          </div>
+        </div>
+
+        <dl class="hero-facts">
+          <div>
+            <dt>Каждый день</dt>
+            <dd data-fill="Часы работы">8:00–21:00</dd>
+          </div>
+          <div>
+            <dt>Адрес</dt>
+            <dd data-fill="Адрес">Большой проспект П.&nbsp;С., 00</dd>
+          </div>
+          <div class="status-item" hidden>
+            <dt>Сейчас</dt>
+            <dd><span class="open-status" data-open="8" data-close="21">Открыто</span></dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section" id="vitrina" aria-labelledby="vitrina-title">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2 id="vitrina-title">Сегодня на витрине</h2>
+          <p>Весь хлеб&nbsp;— на закваске, без промышленных дрожжей. Цена за целую буханку или штуку.</p>
+        </div>
+        <div class="vitrina" data-fill="Ассортимент и цены">
+          <div class="shelf reveal">
+            <h3><svg class="slashes" viewBox="0 0 30 16" aria-hidden="true"><path d="M3 14 8 2M12 14l5-12M21 14l5-12"/></svg>Хлеб</h3>
+            <ul class="price-list">
+              <li><span class="name">Пшеничный на закваске</span><span class="weight">750&nbsp;г</span><span class="price">290&nbsp;₽</span></li>
+              <li><span class="name">Ржаной с тмином</span><span class="weight">700&nbsp;г</span><span class="price">270&nbsp;₽</span></li>
+              <li><span class="name">Цельнозерновой с семечками</span><span class="weight">650&nbsp;г</span><span class="price">310&nbsp;₽</span></li>
+              <li><span class="name">Багет</span><span class="weight">250&nbsp;г</span><span class="price">140&nbsp;₽</span></li>
+              <li><span class="name">Чиабатта</span><span class="weight">300&nbsp;г</span><span class="price">160&nbsp;₽</span></li>
+            </ul>
+          </div>
+          <div class="shelf reveal">
+            <h3><svg class="slashes" viewBox="0 0 30 16" aria-hidden="true"><path d="M3 14 8 2M12 14l5-12M21 14l5-12"/></svg>Выпечка</h3>
+            <ul class="price-list">
+              <li><span class="name">Круассан</span><span class="weight">80&nbsp;г</span><span class="price">190&nbsp;₽</span></li>
+              <li><span class="name">Миндальный круассан</span><span class="weight">110&nbsp;г</span><span class="price">260&nbsp;₽</span></li>
+              <li><span class="name">Пан-о-шоколя</span><span class="weight">90&nbsp;г</span><span class="price">220&nbsp;₽</span></li>
+              <li><span class="name">Улитка с корицей и кардамоном</span><span class="weight">120&nbsp;г</span><span class="price">210&nbsp;₽</span></li>
+              <li><span class="name">Киш с сыром и луком-пореем</span><span class="weight">160&nbsp;г</span><span class="price">340&nbsp;₽</span></li>
+            </ul>
+          </div>
+        </div>
+        <p class="note">Если чего-то уже нет на полке, напишите нам&nbsp;— подскажем, когда будет следующая партия.</p>
+      </div>
+    </section>
+
+    <section class="section" id="breakfast" aria-labelledby="breakfast-title">
+      <div class="wrap breakfast">
+        <div class="breakfast-head reveal">
+          <h2 id="breakfast-title">Завтраки на нашем хлебе</h2>
+          <p>Тосты из пшеничного на закваске, сырники и каша. Садитесь у окна или берите с собой.</p>
+          <p class="breakfast-time"><i data-lucide="clock" stroke-width="1.75"></i>Каждый день с&nbsp;8:00 до&nbsp;12:00</p>
+        </div>
+        <div class="menu-card reveal" data-fill="Меню завтраков">
+          <h3>Завтраки</h3>
+          <ul class="price-list">
+            <li><span class="name">Сырники со сметаной и ягодным соусом</span><span class="weight">3&nbsp;шт.</span><span class="price">390&nbsp;₽</span></li>
+            <li><span class="name">Тост с авокадо и яйцом пашот</span><span class="weight">на закваске</span><span class="price">450&nbsp;₽</span></li>
+            <li><span class="name">Омлет с ветчиной и сыром</span><span class="weight">на бриоши</span><span class="price">420&nbsp;₽</span></li>
+            <li><span class="name">Овсянка на молоке с печёной грушей</span><span class="weight">300&nbsp;г</span><span class="price">290&nbsp;₽</span></li>
+          </ul>
+          <h3>Кофе и чай</h3>
+          <ul class="price-list">
+            <li><span class="name">Капучино</span><span class="weight">250&nbsp;мл</span><span class="price">220&nbsp;₽</span></li>
+            <li><span class="name">Фильтр-кофе</span><span class="weight">300&nbsp;мл</span><span class="price">180&nbsp;₽</span></li>
+            <li><span class="name">Чай листовой</span><span class="weight">чайник</span><span class="price">250&nbsp;₽</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-ink" id="preorder" aria-labelledby="preorder-title">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2 id="preorder-title">Предзаказ к&nbsp;выходным</h2>
+          <p>В субботу и воскресенье хлеб разбирают быстрее всего. Напишите заранее&nbsp;— отложим ваш заказ из утренней партии.</p>
+        </div>
+        <ol class="steps">
+          <li class="reveal">
+            <svg class="slashes" viewBox="0 0 30 16" aria-hidden="true"><path d="M3 14 8 2"/></svg>
+            <h3 data-fill="Срок предзаказа">До четверга, 20:00</h3>
+            <p>Напишите в Telegram, что и на какой день. Например: «два пшеничных и четыре круассана на субботу».</p>
+          </li>
+          <li class="reveal">
+            <svg class="slashes" viewBox="0 0 30 16" aria-hidden="true"><path d="M3 14 8 2M12 14l5-12"/></svg>
+            <h3>Подтверждаем</h3>
+            <p>Ответим, что всё записали, и назовём сумму заказа.</p>
+          </li>
+          <li class="reveal">
+            <svg class="slashes" viewBox="0 0 30 16" aria-hidden="true"><path d="M3 14 8 2M12 14l5-12M21 14l5-12"/></svg>
+            <h3>Забираете с&nbsp;8:00</h3>
+            <p>В субботу или воскресенье, в любое время до закрытия. Назовите имя на кассе.</p>
+          </li>
+        </ol>
+        <a class="btn btn-primary" href="https://t.me/opara_bakery" data-fill="Ник в Telegram"><i data-lucide="brand-telegram"></i>Написать в Telegram</a>
+      </div>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="wrap faq">
+        <div class="section-head reveal">
+          <h2 id="faq-title">Вопросы о хлебе</h2>
+          <p>Если не нашли ответа, спросите в Telegram или у нас на кассе.</p>
+        </div>
+        <div class="faq-list reveal">
+          <details>
+            <summary>Чем хлеб на закваске отличается от обычного?<i data-lucide="plus" stroke-width="1.75"></i></summary>
+            <p>Закваска&nbsp;— это мука и вода, в которых живут дикие дрожжи и молочнокислые бактерии. Тесто на ней поднимается медленно, поэтому у хлеба глубже вкус, лёгкая кислинка, плотный влажный мякиш и корка, которая хрустит до вечера.</p>
+          </details>
+          <details>
+            <summary>Как хранить, чтобы не зачерствел?<i data-lucide="plus" stroke-width="1.75"></i></summary>
+            <p>В бумажном пакете или льняном мешке при комнатной температуре&nbsp;— три-четыре дня. В пластике корка размокнет. Для долгого хранения нарежьте и заморозьте: ломти можно греть прямо в тостере.</p>
+          </details>
+          <details>
+            <summary>Можно заказать много хлеба на праздник или в офис?<i data-lucide="plus" stroke-width="1.75"></i></summary>
+            <p>Да. Напишите в Telegram, что, сколько и к какому дню,&nbsp;— проверим, успеваем ли, и подтвердим заказ.</p>
+          </details>
+          <details>
+            <summary>Круассаны тоже на закваске?<i data-lucide="plus" stroke-width="1.75"></i></summary>
+            <p>Нет, для слоёного теста нужны дрожжи, иначе оно не поднимется. Зато сливочное масло настоящее, а слои раскатываем вручную.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contacts" aria-labelledby="contacts-title">
+      <div class="wrap contacts">
+        <div class="reveal">
+          <h2 id="contacts-title">Как нас найти</h2>
+          <dl class="contact-list">
+            <div>
+              <i data-lucide="map-pin" stroke-width="1.75"></i>
+              <dt>Адрес</dt>
+              <dd data-fill="Адрес">Большой проспект П.&nbsp;С., 00, <span class="nowrap">Санкт-Петербург</span></dd>
+            </div>
+            <div>
+              <i data-lucide="clock" stroke-width="1.75"></i>
+              <dt>Часы работы</dt>
+              <dd data-fill="Часы работы">Каждый день 8:00–21:00, завтраки до 12:00</dd>
+            </div>
+            <div>
+              <i data-lucide="phone" stroke-width="1.75"></i>
+              <dt>Телефон</dt>
+              <dd><a href="tel:+79000000000" data-fill="Телефон">+7 900 000-00-00</a></dd>
+            </div>
+          </dl>
+          <div class="actions">
+            <a class="btn btn-ink" href="https://yandex.ru/maps/?text=%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3%2C%20%D0%91%D0%BE%D0%BB%D1%8C%D1%88%D0%BE%D0%B9%20%D0%BF%D1%80%D0%BE%D1%81%D0%BF%D0%B5%D0%BA%D1%82%20%D0%9F%D0%B5%D1%82%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%B4%D1%81%D0%BA%D0%BE%D0%B9%20%D1%81%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B" target="_blank" rel="noopener"><i data-lucide="map" stroke-width="1.75"></i>Открыть в Яндекс Картах</a>
+            <a class="btn btn-line" href="tel:+79000000000" data-fill="Телефон"><i data-lucide="phone" stroke-width="1.75"></i>Позвонить</a>
+          </div>
+        </div>
+        <div class="map reveal">
+          <svg viewBox="0 0 400 300" role="img" aria-label="Схема: пекарня на Большом проспекте Петроградской стороны">
+            <rect width="400" height="300" fill="#fbfaf7"/>
+            <path d="M-20 54c70-22 140 18 210 2s130-42 230-10" fill="none" stroke="#d3dbe8" stroke-width="22"/>
+            <g fill="none" stroke="#1d2742" stroke-opacity="0.09" stroke-width="6">
+              <path d="M40 -10 120 310M150 -10l60 320M270 -10l40 320M360 -10l10 320"/>
+              <path d="M-10 128 410 96M-10 196 410 176M-10 262 410 250"/>
+            </g>
+            <path d="M-20 250 420 112" fill="none" stroke="#1d2742" stroke-opacity="0.2" stroke-width="12"/>
+            <g transform="translate(214 176)">
+              <circle r="34" fill="#c9381f" opacity="0.12"/>
+              <path d="M0 18S-20 0-20-14a20 20 0 0 1 40 0C20 0 0 18 0 18Z" fill="#c9381f"/>
+              <circle cy="-14" r="7" fill="#fbfaf7"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="final" aria-labelledby="final-title">
+      <div class="wrap final-inner">
+        <h2 id="final-title">Хлеб к&nbsp;выходным лучше заказать заранее</h2>
+        <a class="btn btn-ink" href="https://t.me/opara_bakery" data-fill="Ник в Telegram"><i data-lucide="brand-telegram"></i>Заказать в Telegram</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a class="logo" href="#top" aria-label="Опара — в начало страницы">
+        <svg class="slashes" viewBox="0 0 30 16" aria-hidden="true"><path d="M3 14 8 2M12 14l5-12M21 14l5-12"/></svg>
+        Опара
+      </a>
+      <div class="footer-links">
+        <a href="https://t.me/opara_bakery" data-fill="Ник в Telegram"><i data-lucide="brand-telegram"></i>Telegram</a>
+        <a href="tel:+79000000000" data-fill="Телефон"><i data-lucide="phone" stroke-width="1.75"></i>+7 900 000-00-00</a>
+      </div>
+      <p>© 2026 Опара · пекарня на закваске, <span class="nowrap">Санкт-Петербург</span></p>
+    </div>
+  </footer>
+</body>
+</html>

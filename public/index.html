@@ -1,44 +1,21 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Шарит — вайбкод, где нейросеть уже за всё шарит</title>
-  <meta name="description" content="Пиши как другу — нейросеть сама сделает и выложит сайт, который можно продать бизнесу или раскрутить в тиктоке.">
-  <meta name="theme-color" content="#0b0b10">
-  <meta property="og:title" content="Шарит — вайбкод, где нейросеть уже за всё шарит">
-  <meta property="og:description" content="Тебе не надо шарить. Шарит уже шарит. Сайты, которые приносят деньги, — из одной фразы.">
-  <meta property="og:type" content="website">
-  <link rel="icon" href="/favicon.svg">
-  <link rel="stylesheet" href="/app.css">
-</head>
-<body>
-  <header class="topbar">
-    <div class="wrap">
-      <a class="logo" href="#/"><span class="logo-mark">ш</span>шарит<b>.</b></a>
-      <nav class="nav">
-        <a href="#/temki" data-route="temki">Темки</a>
-        <a href="#/showcase" data-route="showcase">Витрина</a>
-        <a href="#/me" data-route="projects">Мои проекты</a>
-      </nav>
-      <div class="spacer"></div>
-      <button class="pill" id="credits-pill" type="button">⚡ …</button>
-    </div>
-  </header>
-
-  <main id="app" aria-live="polite"></main>
-
-  <nav class="tabbar">
-    <a href="#/" data-route="home"><span>🏠</span>Главная</a>
-    <a href="#/temki" data-route="temki"><span>💸</span>Темки</a>
-    <a href="#/showcase" data-route="showcase"><span>🏆</span>Витрина</a>
-    <a href="#/me" data-route="projects"><span>📁</span>Мои</a>
-  </nav>
-
-  <div id="modal-root"></div>
-  <div id="toasts" role="status"></div>
-
-  <script src="/bridge.js"></script>
-  <script type="module" src="/app.js"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Шарит — сайты, которые не нужно переделывать</title>
+    <meta name="description" content="Опиши сайт словами. Шарит придумает дизайн, напишет код, сам проверит сайт на компьютере и телефоне и исправит ошибки." />
+    <meta name="theme-color" content="#0a0a0b" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="/app.css" />
+    <script type="module" src="/dist/app.js"></script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+    <noscript>Для работы Шарита нужен JavaScript.</noscript>
+  </body>
 </html>
