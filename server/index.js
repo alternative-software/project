@@ -29,6 +29,7 @@ function readConfig(overrides = {}) {
     effortNew: env.EFFORT_NEW || 'high',
     effortEdit: env.EFFORT_EDIT || 'medium',
     freeDaily: Number(env.FREE_DAILY ?? 3),
+    freeBudgetUsd: Number(env.FREE_BUDGET_USD || 0),
     maxRuns: Number(env.MAX_PARALLEL_RUNS ?? 4),
     adminToken: env.ADMIN_TOKEN || '',
     buyUrl: env.BUY_URL || '',
@@ -201,14 +202,19 @@ export function createServer(overrides = {}) {
     next();
   }
 
+  // Дневной бюджет на бесплатные запуски: когда он исчерпан, бесплатные встают до завтра, купленные работают.
+  const freePaused = () => cfg.freeBudgetUsd > 0 && store.freeSpendToday() >= cfg.freeBudgetUsd;
+
   function meInfo(user) {
     const fresh = store.getUser(user.id) || user;
     const freeUsed = store.freeUsedToday(fresh.id);
+    const paused = freePaused();
     return {
       credits: fresh.credits,
       plan: fresh.plan,
       freeDaily: cfg.freeDaily,
-      freeLeft: Math.max(0, cfg.freeDaily - freeUsed),
+      freeLeft: paused ? 0 : Math.max(0, cfg.freeDaily - freeUsed),
+      freePaused: paused,
       demo,
       photos: !!photos,
       buyUrl: cfg.buyUrl,
@@ -280,6 +286,34 @@ export function createServer(overrides = {}) {
     if (r.thumb) fields.thumb = r.thumb;
     store.updateProject(projectId, fields);
   }
+
+  // ---------- админка: отдельно от сессий, вход только по заголовку x-admin-token ----------
+  const admin = express.Router();
+  admin.use((req, res, next) => {
+    const token = req.get('x-admin-token') || '';
+    if (!cfg.adminToken || !token || !safeEqual(token, cfg.adminToken)) return res.status(404).json({ error: 'Не найдено' });
+    next();
+  });
+  admin.use(express.json({ limit: '10kb' }));
+  admin.get('/stats', (req, res) => {
+    res.json({ ...store.stats(), demo, model: cfg.model, modelFree: cfg.modelFree, runsActive: [...runs.values()].filter((r) => !r.done).length });
+  });
+  admin.post('/codes', (req, res) => {
+    const credits = Math.max(1, Math.min(10_000, Number(req.body?.credits) || 50));
+    const uses = Math.max(1, Math.min(10_000, Number(req.body?.uses) || 1));
+    const count = Math.max(1, Math.min(200, Number(req.body?.count) || 1));
+    res.json({ codes: store.createCodes({ credits, uses, count }) });
+  });
+  // Модерация: скрыть сайт по адресу. Скрытый сайт не открывается, и владелец не может опубликовать его снова.
+  admin.post('/hide', (req, res) => {
+    const p = store.getProjectBySlug(String(req.body?.slug || '').trim().toLowerCase());
+    if (!p) return res.status(404).json({ error: 'Сайт с таким адресом не найден' });
+    const hidden = req.body?.hidden !== false;
+    store.updateProject(p.id, { hidden: hidden ? 1 : 0 });
+    res.json({ ok: true, slug: p.slug, hidden });
+  });
+  admin.use((req, res) => res.status(404).json({ error: 'Не найдено' }));
+  app.use('/api/admin', admin);
 
   const api = express.Router();
   api.use(session, csrf);
@@ -474,7 +508,11 @@ export function createServer(overrides = {}) {
 
     let charge = null;
     if (!demo) {
-      charge = store.charge(req.user.id, 'run', cfg.freeDaily);
+      const paused = freePaused();
+      charge = store.charge(req.user.id, 'run', paused ? 0 : cfg.freeDaily);
+      if (!charge && paused && store.freeUsedToday(req.user.id) < cfg.freeDaily) {
+        throw new HttpError(402, 'Бесплатные запуски на сегодня разобрали. Приходи завтра или активируй код.', 'no_credits');
+      }
       if (!charge) throw new HttpError(402, 'Бесплатные запуски на сегодня закончились. Приходи завтра или активируй код.', 'no_credits');
     }
     const hasSite = store.listFiles(p.id).some((f) => isHtml(f.path));
@@ -592,6 +630,7 @@ export function createServer(overrides = {}) {
   // ---------- публикация и выгрузка ----------
   api.post('/projects/:id/publish', (req, res) => {
     const p = ownProject(req);
+    if (p.hidden) throw new HttpError(403, 'Сайт скрыт модератором и не может быть опубликован', 'hidden');
     if (!store.getFile(p.id, 'index.html')) throw new HttpError(400, 'Сначала сделай сайт — публиковать пока нечего');
     let slug = p.slug;
     if (req.body?.slug != null && req.body.slug !== p.slug) {
@@ -634,22 +673,6 @@ export function createServer(overrides = {}) {
     const r = store.redeem(req.user.id, req.body?.code);
     if (!r.ok) throw new HttpError(400, r.error);
     res.json({ ok: true, credits: r.credits, me: meInfo(req.user) });
-  });
-
-  const adminOnly = (req) => {
-    const token = req.get('x-admin-token') || '';
-    if (!cfg.adminToken || !token || !safeEqual(token, cfg.adminToken)) throw new HttpError(404, 'Не найдено');
-  };
-  api.get('/admin/stats', (req, res) => {
-    adminOnly(req);
-    res.json({ ...store.stats(), demo, model: cfg.model, modelFree: cfg.modelFree, runsActive: [...runs.values()].filter((r) => !r.done).length });
-  });
-  api.post('/admin/codes', (req, res) => {
-    adminOnly(req);
-    const credits = Math.max(1, Math.min(10_000, Number(req.body?.credits) || 50));
-    const uses = Math.max(1, Math.min(10_000, Number(req.body?.uses) || 1));
-    const count = Math.max(1, Math.min(200, Number(req.body?.count) || 1));
-    res.json({ codes: store.createCodes({ credits, uses, count }) });
   });
 
   api.use((req, res) => res.status(404).json({ error: 'Не найдено' }));
@@ -712,7 +735,7 @@ export function createServer(overrides = {}) {
   app.get('/s/:slug{/*path}', (req, res) => {
     if (needsSlash(req)) return res.redirect(301, `/s/${encodeURIComponent(req.params.slug)}/`);
     const p = store.getProjectBySlug(String(req.params.slug).toLowerCase());
-    if (!p || !p.published_at || !p.published_version) return res.status(404).type('html').send(notFoundPage());
+    if (!p || p.hidden || !p.published_at || !p.published_version) return res.status(404).type('html').send(notFoundPage());
     const snap = publishedSnapshot(p);
     const assets = new Set(store.listFiles(p.id).filter((f) => !f.text).map((f) => f.path));
     const owner = store.getUser(p.user_id);

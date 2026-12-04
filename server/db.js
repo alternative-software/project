@@ -162,6 +162,11 @@ export class Store {
     return this.db.prepare("SELECT COUNT(*) AS n FROM usage WHERE user_id = ? AND day = ? AND paid_with = 'free'").get(userId, this.day()).n;
   }
 
+  // Сколько долларов за сегодня ушло на бесплатные запуски всех людей вместе.
+  freeSpendToday() {
+    return this.db.prepare("SELECT COALESCE(SUM(cost_usd), 0) AS s FROM usage WHERE day = ? AND paid_with = 'free'").get(this.day()).s;
+  }
+
   // Списывает одну генерацию: сначала бесплатные на сегодня, потом купленные.
   charge(userId, kind, freeDaily) {
     const user = this.getUser(userId);
@@ -430,8 +435,11 @@ export class Store {
       projects: one('SELECT COUNT(*) AS n FROM projects').n,
       published: one('SELECT COUNT(*) AS n FROM projects WHERE published_at IS NOT NULL').n,
       pro_users: one("SELECT COUNT(*) AS n FROM users WHERE plan = 'pro'").n,
+      authors: one('SELECT COUNT(DISTINCT user_id) AS n FROM usage').n, // хоть раз запускали агента
+      purchases: one('SELECT COUNT(*) AS n FROM redemptions').n, // активаций промокодов
       runs_today: one('SELECT COUNT(*) AS n FROM usage WHERE day = ?', today).n,
       spend_today_usd: Number(one('SELECT COALESCE(SUM(cost_usd), 0) AS s FROM usage WHERE day = ?', today).s.toFixed(4)),
+      spend_free_today_usd: Number(this.freeSpendToday().toFixed(4)),
       spend_total_usd: Number(one('SELECT COALESCE(SUM(cost_usd), 0) AS s FROM usage').s.toFixed(4)),
     };
   }

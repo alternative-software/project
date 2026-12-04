@@ -318,15 +318,60 @@ test('бесплатные запуски, отказ 402, промокод и �
   }
 });
 
-test('админка спрятана без токена', async () => {
+test('дневной бюджет на бесплатные: кончился — бесплатные встают, купленные работают', async () => {
+  const client = scriptedClient(() => ({ content: [{ type: 'text', text: 'Готово.' }] }), { delay: 0 });
+  const paid = await startServer({ client, freeDaily: 3, freeBudgetUsd: 0.5 });
+  try {
+    // Кто-то другой уже потратил на бесплатные запуски больше бюджета.
+    const other = paid.store.createUser();
+    const spent = paid.store.charge(other.id, 'run', 3);
+    paid.store.recordUsage(spent.usageId, { model: 'test', cost: 0.6 });
+
+    const b = browser(paid.base);
+    const me = (await b.get('/api/me')).data;
+    assert.deepEqual([me.freePaused, me.freeLeft], [true, 0]);
+    const { data } = await b.post('/api/projects', {});
+    const refused = await b.post(`/api/projects/${data.project.id}/run`, { text: 'Сделай сайт' });
+    assert.equal(refused.status, 402);
+    assert.match(refused.data.error, /разобрали/);
+
+    const [code] = paid.store.createCodes({ credits: 1 });
+    await b.post('/api/redeem', { code });
+    const ok = await b.post(`/api/projects/${data.project.id}/run`, { text: 'Сделай сайт' });
+    assert.equal(ok.status, 202);
+    assert.equal(ok.data.me.credits, 0);
+    await b.events(data.project.id);
+  } finally {
+    await paid.close();
+  }
+});
+
+test('админка спрятана без токена и не заводит сессий', async () => {
   const b = browser(srv.base);
+  const token = { 'x-admin-token': 'admin-secret-token' };
   assert.equal((await b.get('/api/admin/stats')).status, 404);
   assert.equal((await b.get('/api/admin/stats', { headers: { 'x-admin-token': 'wrong-token' } })).status, 404);
-  const stats = await b.get('/api/admin/stats', { headers: { 'x-admin-token': 'admin-secret-token' } });
+  const admin = browser(srv.base); // как curl: без cookie и без x-sharit
+  const stats = await admin.get('/api/admin/stats', { headers: token, csrf: false });
   assert.equal(stats.status, 200);
-  assert.ok(stats.data.users >= 1);
-  const codes = await b.post('/api/admin/codes', { credits: 5, count: 3 }, { headers: { 'x-admin-token': 'admin-secret-token' } });
+  assert.equal(stats.headers.get('set-cookie'), null);
+  const codes = await admin.post('/api/admin/codes', { credits: 5, count: 3 }, { headers: token, csrf: false });
   assert.equal(codes.data.codes.length, 3);
+  const again = await admin.get('/api/admin/stats', { headers: token, csrf: false });
+  assert.equal(again.data.users, stats.data.users, 'запросы админа не считаются людьми');
+  assert.equal((await admin.get('/api/admin/nope', { headers: token, csrf: false })).status, 404);
+
+  // Модерация: скрытый сайт не открывается и не публикуется заново, пока его не вернут.
+  const p = await projectWithSite(b);
+  await b.post(`/api/projects/${p.id}/publish`, { slug: 'spam-site' });
+  assert.equal((await b.get('/s/spam-site/')).status, 200);
+  const hide = await admin.post('/api/admin/hide', { slug: 'spam-site' }, { headers: token, csrf: false });
+  assert.deepEqual(hide.data, { ok: true, slug: 'spam-site', hidden: true });
+  assert.equal((await b.get('/s/spam-site/')).status, 404);
+  assert.equal((await b.post(`/api/projects/${p.id}/publish`)).status, 403);
+  await admin.post('/api/admin/hide', { slug: 'spam-site', hidden: false }, { headers: token, csrf: false });
+  assert.equal((await b.get('/s/spam-site/')).status, 200);
+  assert.equal((await admin.post('/api/admin/hide', { slug: 'no-such-site' }, { headers: token, csrf: false })).status, 404);
 });
 
 test('приложение, переименование и удаление проекта', async () => {

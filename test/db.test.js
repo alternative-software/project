@@ -43,6 +43,14 @@ test(
     store.refund(a, u.id);
     assert.equal(store.freeUsedToday(u.id), 1);
     assert.equal(store.charge('нет-такого', 'run', 5), null);
+
+    // Расходы на бесплатные считаются отдельно от купленных.
+    const free = store.charge(u.id, 'run', 2);
+    store.recordUsage(free.usageId, { model: 'claude-opus-5-5', input: 1000, output: 2000, cost: 0.25 });
+    const bought = store.charge(u.id, 'run', 0);
+    store.recordUsage(bought.usageId, { model: 'claude-opus-5-5', cost: 1 });
+    assert.equal(store.freeSpendToday(), 0.25);
+    assert.deepEqual([store.stats().spend_free_today_usd, store.stats().spend_today_usd], [0.25, 1.25]);
   })
 );
 
@@ -60,6 +68,8 @@ test(
     assert.equal(store.getUser(one.id).credits, 15);
     assert.match(store.redeem(one.id, 'SHARIT-NOPE-NOPE').error, /нет/);
     assert.equal(store.stats().pro_users, 2);
+    assert.equal(store.stats().purchases, 3);
+    assert.equal(store.stats().authors, 0, 'авторы — только те, кто запускал агента');
   })
 );
 

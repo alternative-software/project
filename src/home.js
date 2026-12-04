@@ -16,7 +16,8 @@ export async function renderHome(root, { navigate, me }) {
   const chips = h('div', { class: 'chips hidden' });
   const fileInput = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif,image/avif', multiple: true, class: 'sr-only' });
   const go = h('button', { class: 'btn primary', type: 'submit' }, 'Сделать сайт', icon('arrow-right'));
-  const hint = h('span', { class: 'grow' }, me.demo ? 'Демо-режим: покажу, как работаю, на готовом примере' : `Сегодня ${me.freeLeft} из ${me.freeDaily} бесплатных запусков${me.credits ? ` · купленных: ${me.credits}` : ''}`);
+  const free = me.freePaused ? 'Бесплатные запуски на сегодня разобрали' : `Сегодня ${me.freeLeft} из ${me.freeDaily} бесплатных запусков`;
+  const hint = h('span', { class: 'grow' }, me.demo ? 'Демо-режим: покажу, как работаю, на готовом примере' : `${free}${me.credits ? ` · купленных: ${me.credits}` : ''}`);
 
   function renderChips() {
     clear(chips);
@@ -80,7 +81,7 @@ export async function renderHome(root, { navigate, me }) {
     h(
       'div',
       { class: 'home' },
-      h('header', { class: 'home-top' }, h('a', { class: 'brand', href: '/', onclick: (e) => (e.preventDefault(), navigate('/')) }, brandMark(), 'Шарит'), h('div', { class: 'right' }, credits, h('button', { class: 'btn ghost', onclick: () => redeemDialog(navigate) }, icon('ticket'), h('span', { class: 'hide-m' }, 'Ввести код')))),
+      h('header', { class: 'home-top' }, h('a', { class: 'brand', href: '/', onclick: (e) => (e.preventDefault(), navigate('/')) }, brandMark(), 'Шарит'), h('div', { class: 'right' }, credits, h('button', { class: 'btn ghost', onclick: () => redeemDialog(navigate, { buyUrl: me.buyUrl }) }, icon('ticket'), h('span', { class: 'hide-m' }, 'Ввести код')))),
       h(
         'main',
         { class: 'home-main' },
@@ -141,8 +142,9 @@ export async function renderHome(root, { navigate, me }) {
   }
 }
 
-export function redeemDialog(onDone) {
-  const m = modal({ title: 'Активировать код' });
+// Ввод промокода. reason — почему открыли (например, кончились бесплатные запуски), buyUrl — где купить код.
+export function redeemDialog(onDone, { buyUrl = '', reason = '' } = {}) {
+  const m = modal({ title: reason ? 'Запуски закончились' : 'Активировать код' });
   const input = h('input', { class: 'input mono', placeholder: 'SHARIT-XXXX-XXXX', autocomplete: 'off', spellcheck: false });
   const ok = h('button', { class: 'btn primary', type: 'submit' }, 'Активировать');
   const form = h(
@@ -160,9 +162,15 @@ export function redeemDialog(onDone) {
         ok.disabled = false;
       }
     } },
+    reason ? h('p', {}, reason) : null,
     h('p', {}, 'Код даёт дополнительные запуски агента и тариф Про: без плашки «Сделано в Шарит» на опубликованных сайтах.'),
     h('label', { class: 'field' }, h('span', {}, 'Код'), input),
-    h('div', { class: 'modal-actions' }, ok)
+    h(
+      'div',
+      { class: 'modal-actions' },
+      buyUrl ? h('a', { class: 'btn', href: buyUrl, target: '_blank', rel: 'noopener' }, icon('external-link'), 'Купить запуски') : null,
+      ok
+    )
   );
   m.body.append(form);
 }

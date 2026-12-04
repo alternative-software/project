@@ -5,6 +5,7 @@
 //   node scripts/e2e.cjs                      скриншоты — в ./e2e-shots
 //   BASE=http://localhost:3000 node scripts/e2e.cjs   проверить уже запущенный сервер (тоже в демо-режиме)
 //   DSF=2 node scripts/e2e.cjs                скриншоты в двойной плотности
+//   SHOTS=jpeg node scripts/e2e.cjs           скриншоты в JPEG (легче, для документации)
 const { chromium, devices } = require('playwright');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
@@ -15,6 +16,7 @@ const path = require('node:path');
 const ROOT = path.join(__dirname, '..');
 const OUT = process.env.OUT || path.join(ROOT, 'e2e-shots');
 const DSF = Number(process.env.DSF || 1);
+const JPEG = process.env.SHOTS === 'jpeg';
 
 const results = [];
 const consoleErrors = [];
@@ -52,7 +54,7 @@ function watch(page, label) {
 
 async function shot(page, name, opts = {}) {
   await page.waitForTimeout(200);
-  await page.screenshot({ path: path.join(OUT, `${name}.png`), ...opts });
+  await page.screenshot({ path: path.join(OUT, `${name}.${JPEG ? 'jpg' : 'png'}`), ...(JPEG ? { type: 'jpeg', quality: 82 } : {}), ...opts });
 }
 
 function freePort() {

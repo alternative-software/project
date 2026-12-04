@@ -61,7 +61,8 @@ export function createAgentPanel(ctx) {
 
   function updateHint() {
     const me = ctx.me();
-    hint.textContent = running ? 'Работаю… можно остановить' : me.demo ? 'Демо-режим' : `Бесплатных сегодня: ${me.freeLeft} из ${me.freeDaily}${me.credits ? ` · купленных: ${me.credits}` : ''}`;
+    const free = me.freePaused ? 'Бесплатные на сегодня разобрали' : `Бесплатных сегодня: ${me.freeLeft} из ${me.freeDaily}`;
+    hint.textContent = running ? 'Работаю… можно остановить' : me.demo ? 'Демо-режим' : `${free}${me.credits ? ` · купленных: ${me.credits}` : ''}`;
     sendBtn.classList.toggle('stop', running);
     clear(sendBtn).append(icon(running ? 'square' : 'arrow-up'));
     sendBtn.setAttribute('aria-label', running ? 'Остановить' : 'Отправить');
@@ -476,10 +477,8 @@ export function createAgentPanel(ctx) {
         textarea.value = message;
         textarea.dispatchEvent(new Event('input'));
       }
-      if (err.code === 'no_credits') {
-        toast(err.message, 'err', 5000);
-        redeemDialog(() => ctx.reloadMe());
-      } else toast(err.message, 'err');
+      if (err.code === 'no_credits') redeemDialog(() => ctx.reloadMe(), { buyUrl: ctx.me().buyUrl, reason: err.message });
+      else toast(err.message, 'err');
       updateHint();
     }
   }
